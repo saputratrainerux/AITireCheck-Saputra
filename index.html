@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TireCheck AI — Inspeksi 4 Ban Terpisah &amp; Report PDF Email</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen">
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm no-print"></div>
+
+  <!-- Live Camera Modal with Alignment Guide Lines -->
+  <div id="camera-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 no-print">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="camera" class="w-4 h-4 text-amber-400 shrink-0"></i>
+          <span id="camera-modal-title" class="text-xs sm:text-sm font-bold truncate">Kamera Panduan Alur Ban</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-toggle-cam-grid" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 border border-slate-700">
+            Garis: Aktif
+          </button>
+          <button id="btn-switch-camera" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">
+            Putar
+          </button>
+          <button id="btn-close-camera" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="relative bg-slate-950 aspect-[4/3] w-full overflow-hidden flex items-center justify-center">
+        <video id="camera-video" autoplay playsinline muted class="relative z-10 w-full h-full object-cover"></video>
+
+        <div id="camera-fallback" class="hidden absolute inset-0 z-15 flex flex-col items-center justify-center p-5 text-center bg-slate-900/95 text-white">
+          <p class="text-sm font-bold text-amber-400 mb-1">Kamera Langsung Dibatasi Pratinjau Browser</p>
+          <p class="text-xs text-slate-300 max-w-sm mb-4">Gunakan panduan garis kuning di layar ini, lalu buka kamera HP langsung atau pilih foto dari galeri.</p>
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <label for="fallback-camera-input" class="cursor-pointer px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+              Buka Kamera HP Langsung
+            </label>
+            <input id="fallback-camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
+            <button id="btn-fallback-upload" type="button" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">
+              Pilih dari Galeri
+            </button>
+          </div>
+        </div>
+
+        <svg id="camera-guides" viewBox="0 0 400 300" preserveAspectRatio="none" class="absolute inset-0 z-20 w-full h-full pointer-events-none">
+          <rect x="0" y="0" width="400" height="45" fill="rgba(2,6,23,0.45)" />
+          <rect x="0" y="255" width="400" height="45" fill="rgba(2,6,23,0.45)" />
+          <rect x="0" y="45" width="48" height="210" fill="rgba(2,6,23,0.45)" />
+          <rect x="352" y="45" width="48" height="210" fill="rgba(2,6,23,0.45)" />
+          <rect x="48" y="45" width="304" height="210" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="8 5" />
+          <path d="M48 70 L48 45 L73 45 M327 45 L352 45 L352 70 M48 230 L48 255 L73 255 M327 255 L352 255 L352 230" fill="none" stroke="#fbbf24" stroke-width="3.5" />
+          <line x1="149" y1="45" x2="149" y2="255" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="5 4" />
+          <line x1="251" y1="45" x2="251" y2="255" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="5 4" />
+          <line x1="48" y1="150" x2="352" y2="150" stroke="rgba(255,255,255,0.55)" stroke-width="1" stroke-dasharray="4 4" />
+          <circle cx="200" cy="150" r="10" fill="none" stroke="#fbbf24" stroke-width="1.5" />
+          <line x1="186" y1="150" x2="214" y2="150" stroke="#fbbf24" stroke-width="1.5" />
+          <line x1="200" y1="136" x2="200" y2="164" stroke="#fbbf24" stroke-width="1.5" />
+          <rect x="70" y="232" width="56" height="16" rx="3" fill="rgba(15,23,42,0.8)" />
+          <text x="98" y="243" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="middle" font-family="sans-serif">LUAR</text>
+          <rect x="172" y="232" width="56" height="16" rx="3" fill="rgba(15,23,42,0.8)" />
+          <text x="200" y="243" fill="#fbbf24" font-size="9" font-weight="bold" text-anchor="middle" font-family="sans-serif">TENGAH</text>
+          <rect x="274" y="232" width="56" height="16" rx="3" fill="rgba(15,23,42,0.8)" />
+          <text x="302" y="243" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="middle" font-family="sans-serif">DALAM</text>
+        </svg>
+
+        <div class="absolute top-3 left-3 right-3 z-30 text-center pointer-events-none">
+          <span class="inline-block bg-slate-950/80 text-white text-[11px] px-3 py-1 rounded-full border border-white/15">
+            Sejajarkan tapak ban di dalam kotak kuning (Luar · Tengah · Dalam)
+          </span>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-900 border-t border-slate-800 flex items-center justify-between gap-3">
+        <span class="text-xs text-slate-400">Pastikan pencahayaan cukup agar alur/angka terbaca jelas oleh AI.</span>
+        <button id="btn-capture-photo" type="button" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold transition inline-flex items-center gap-2 shrink-0">
+          <i data-lucide="aperture" class="w-4 h-4"></i>
+          Ambil Foto &amp; Analisis
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 font-bold">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-lg font-bold tracking-tight whitespace-nowrap">TireCheck AI</h1>
+            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold border border-sky-400/30">4-POSISI TERPISAH</span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Upload Foto Alur &amp; Tahun (DOT) Terpisah Tiap Sisi Ban · PDF Rapi &amp; Email</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-nav-measure" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-amber-500 text-slate-950 transition">
+          Upload 4 Ban
+        </button>
+        <button id="btn-nav-report" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 transition">
+          PDF &amp; Email
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Top Summary Banner -->
+    <section id="summary-banner" class="rounded-2xl p-5 sm:p-6 border transition-all bg-white border-slate-200 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-start gap-4">
+          <div id="overall-badge-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-emerald-100 text-emerald-700">
+            <i data-lucide="shield-check" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Kesimpulan Pemeriksaan</span>
+              <span id="overall-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                BAIK / AMAN
+              </span>
+            </div>
+            <h2 id="overall-headline" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+              Kondisi Semua Ban Baik — Aman Digunakan
+            </h2>
+            <p id="overall-subtext" class="text-sm text-slate-600 mt-1">
+              Rata-rata ketebalan alur ban 5.4 mm. Semua ban aman dari segi kedalaman alur maupun usia produksi.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+          <div class="text-center">
+            <div class="text-[11px] font-medium text-slate-500 uppercase">Minimum</div>
+            <div id="stat-min" class="text-lg sm:text-xl font-bold text-slate-900">4.9 mm</div>
+          </div>
+          <div class="text-center border-x border-slate-200 px-2">
+            <div class="text-[11px] font-medium text-slate-500 uppercase">Rata-rata</div>
+            <div id="stat-avg" class="text-lg sm:text-xl font-bold text-slate-900">5.4 mm</div>
+          </div>
+          <div class="text-center">
+            <div class="text-[11px] font-medium text-slate-500 uppercase">Perlu Ganti</div>
+            <div id="stat-replace-count" class="text-lg sm:text-xl font-bold text-emerald-600">0 / 4</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-Tire Dedicated Upload & AI Analysis Grid (Separated per Tire!) -->
+    <section id="section-measure" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">Upload &amp; Analisis AI Terpisah per Posisi Ban</h3>
+          <p class="text-xs text-slate-500">Setiap posisi ban memiliki kolom upload <strong>Foto Alur</strong> dan <strong>Foto Tahun (DOT)</strong> sendiri agar tidak tercampur.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-reset-all" type="button" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-600 transition">
+            Reset Default
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional Gemini API Key Bar -->
+      <details class="bg-white rounded-xl border border-slate-200 px-4 py-2.5 text-xs">
+        <summary class="cursor-pointer font-semibold text-slate-700 hover:text-slate-900 select-none">
+          Mode Lanjutan: Gunakan Gemini Vision API (Opsional — tanpa key, AI Vision &amp; OCR bawaan tetap aktif)
+        </summary>
+        <div class="mt-2.5 flex flex-col sm:flex-row gap-2">
+          <input id="gemini-api-key" type="password" placeholder="Tempel Gemini API Key Anda (opsional)..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+      </details>
+
+      <!-- 4 Tire Inspection Cards -->
+      <div id="tire-cards-container" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Rendered dynamically for FL, FR, RL, RR -->
+      </div>
+    </section>
+
+    <!-- Chart + Report + Email Section -->
+    <section id="section-report" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left: Chart & Official Report Preview -->
+      <div class="lg:col-span-7 space-y-6">
+        <!-- Chart Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Grafik Ketebalan Alur 4 Ban vs Batas Keselamatan (mm)</h3>
+          <div class="relative h-56">
+            <canvas id="tread-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Report Preview Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Laporan Resmi Pemeriksaan Ban</h3>
+              <p class="text-xs text-slate-500">Halaman 1 PDF: Ringkasan &amp; Grafik · Halaman 2 PDF: Foto Alur &amp; Tahun Berdampingan.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-print" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm">
+                <i data-lucide="file-down" class="w-4 h-4"></i>
+                Simpan / Unduh PDF
+              </button>
+              <button id="btn-open-pdf" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+                Buka PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Vehicle Metadata Inputs -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="meta-owner" class="block text-xs font-semibold text-slate-600 mb-1">Nama Pemilik / Pelanggan</label>
+              <input id="meta-owner" type="text" value="Budi Santoso" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label for="meta-plate" class="block text-xs font-semibold text-slate-600 mb-1">No. Polisi &amp; Kendaraan</label>
+              <input id="meta-plate" type="text" value="B 1482 KPR — Toyota Innova Zenix" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label for="meta-tiresize" class="block text-xs font-semibold text-slate-600 mb-1">Ukuran &amp; Merek Ban</label>
+              <input id="meta-tiresize" type="text" value="215/60 R17 — Bridgestone Turanza" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label for="meta-odo" class="block text-xs font-semibold text-slate-600 mb-1">Odometer</label>
+              <input id="meta-odo" type="text" value="42.350 km" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label for="meta-technician" class="block text-xs font-semibold text-slate-600 mb-1">Teknisi</label>
+              <input id="meta-technician" type="text" placeholder="Nama Teknisi" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label for="meta-advisor" class="block text-xs font-semibold text-slate-600 mb-1">Service Advisor</label>
+              <input id="meta-advisor" type="text" placeholder="Nama Service Advisor" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+          </div>
+
+          <!-- Report Table -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="px-3.5 py-2.5 font-semibold">Posisi Ban</th>
+                  <th class="px-3.5 py-2.5 font-semibold">L / T / D (mm)</th>
+                  <th class="px-3.5 py-2.5 font-semibold">Sisa Alur</th>
+                  <th class="px-3.5 py-2.5 font-semibold">Umur (DOT)</th>
+                  <th class="px-3.5 py-2.5 font-semibold">Kesimpulan</th>
+                </tr>
+              </thead>
+              <tbody id="report-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+
+          <!-- Recommendation Box -->
+          <div id="report-recommendation-box" class="rounded-xl p-4 bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 space-y-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Right: Email Dispatch Panel -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4 h-fit">
+        <div class="flex items-center gap-2.5 border-b border-slate-100 pb-4">
+          <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+            <i data-lucide="mail" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Kirim Report PDF Lewat Email</h3>
+            <p class="text-xs text-slate-500">Otomatis unduh PDF tertata (Alur + Tahun) &amp; buka email.</p>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label for="email-to" class="block text-xs font-semibold text-slate-600 mb-1">Email Tujuan</label>
+            <input id="email-to" type="email" placeholder="contoh: pelanggan@email.com" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+
+          <div>
+            <label for="email-subject" class="block text-xs font-semibold text-slate-600 mb-1">Subjek Email</label>
+            <input id="email-subject" type="text" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+
+          <div>
+            <label for="email-notes" class="block text-xs font-semibold text-slate-600 mb-1">Catatan Teknisi / Tambahan</label>
+            <textarea id="email-notes" rows="2" placeholder="Misal: Tekanan angin sudah disesuaikan ke 33 PSI." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="email-body-preview" class="text-xs font-semibold text-slate-600">Preview Isi Email</label>
+              <button id="btn-copy-email" type="button" class="text-xs font-semibold text-sky-600 hover:text-sky-700 flex items-center gap-1">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                Salin Teks
+              </button>
+            </div>
+            <textarea id="email-body-preview" rows="8" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-mono text-slate-700 focus:outline-none"></textarea>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-900">
+          <strong>Kirim PDF + Foto Ban:</strong> Klik tombol kirim di bawah untuk otomatis mengunduh file <strong>PDF (berisi hasil, grafik &amp; foto tiap ban berdampingan)</strong> lalu membuka email agar siap dilampirkan.
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <button id="btn-send-gmail" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            Unduh PDF &amp; Kirim Gmail
+          </button>
+          <button id="btn-send-mailto" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">
+            <i data-lucide="mail-open" class="w-4 h-4"></i>
+            Unduh PDF &amp; App Email
+          </button>
+        </div>
+
+        <button id="btn-send-whatsapp" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          Unduh PDF &amp; Kirim via WhatsApp
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-download-pdf-only" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+            <i data-lucide="file-text" class="w-4 h-4 text-rose-600"></i>
+            Unduh PDF Saja
+          </button>
+          <button id="btn-download-txt" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            Unduh Teks (.txt)
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ---------- State ----------
+    const TIRES = [
+      { id: 'FL', name: 'Depan Kiri (FL)', depth: 5.8, zones: { outer: 5.8, center: 6.0, inner: 5.8 }, source: 'Default', photoData: null, dotCode: '4224', dotPhotoData: null, ocrStatus: 'Belum diupload' },
+      { id: 'FR', name: 'Depan Kanan (FR)', depth: 5.5, zones: { outer: 5.5, center: 5.6, inner: 5.5 }, source: 'Default', photoData: null, dotCode: '4224', dotPhotoData: null, ocrStatus: 'Belum diupload' },
+      { id: 'RL', name: 'Belakang Kiri (RL)', depth: 5.2, zones: { outer: 5.2, center: 5.3, inner: 5.2 }, source: 'Default', photoData: null, dotCode: '1823', dotPhotoData: null, ocrStatus: 'Belum diupload' },
+      { id: 'RR', name: 'Belakang Kanan (RR)', depth: 4.9, zones: { outer: 4.9, center: 5.0, inner: 4.9 }, source: 'Default', photoData: null, dotCode: '1823', dotPhotoData: null, ocrStatus: 'Belum diupload' }
+    ];
+
+    let cameraTargetTireId = 'FL';
+    let cameraTargetType = 'tread'; // 'tread' | 'dot'
+    let treadChart = null;
+
+    // ---------- Helpers ----------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-900 text-emerald-50 border-emerald-700',
+        warn: 'bg-amber-900 text-amber-50 border-amber-700',
+        error: 'bg-rose-900 text-rose-50 border-rose-700',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-xl border shadow-lg text-xs font-medium transition-all ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    function evaluateTire(depth) {
+      if (depth >= 3.0) return { code: 'BAIK', label: 'BAIK / AMAN', action: 'Aman digunakan', badgeClass: 'bg-emerald-100 text-emerald-800', barColor: '#10b981' };
+      if (depth >= 1.6) return { code: 'WASPADA', label: 'WASPADA', action: 'Jadwalkan penggantian', badgeClass: 'bg-amber-100 text-amber-800', barColor: '#f59e0b' };
+      return { code: 'GANTI', label: 'HARUS DIGANTI', action: 'Wajib segera diganti', badgeClass: 'bg-rose-100 text-rose-800', barColor: '#e11d48' };
+    }
+
+    function parseDotAge(dotCode) {
+      const clean = (dotCode || '').replace(/\D/g, '');
+      if (clean.length !== 4) {
+        return { valid: false, week: 0, year: 0, ageYears: 0, label: 'DOT Invalid', status: 'WASPADA', badgeClass: 'bg-slate-100 text-slate-600' };
+      }
+      const week = Math.max(1, Math.min(52, parseInt(clean.slice(0, 2), 10) || 1));
+      const yy = parseInt(clean.slice(2, 4), 10);
+      const year = 2000 + yy;
+      const now = new Date();
+      const prodDate = new Date(year, 0, 1 + (week - 1) * 7);
+      const ageYears = Math.max(0, (now - prodDate) / (1000 * 60 * 60 * 24 * 365.25));
+      if (ageYears > 5.0) return { valid: true, week, year, ageYears, label: 'GANTI (>5 Thn)', status: 'GANTI', badgeClass: 'bg-rose-100 text-rose-800' };
+      if (ageYears >= 4.0) return { valid: true, week, year, ageYears, label: 'WASPADA (4-5 Thn)', status: 'WASPADA', badgeClass: 'bg-amber-100 text-amber-800' };
+      return { valid: true, week, year, ageYears, label: 'UMUR BAIK', status: 'BAIK', badgeClass: 'bg-emerald-100 text-emerald-800' };
+    }
+
+    function evaluateCombinedTire(tire) {
+      const treadEv = evaluateTire(tire.depth);
+      const ageEv = parseDotAge(tire.dotCode);
+      if (treadEv.code === 'GANTI' || ageEv.status === 'GANTI') {
+        return { ...treadEv, code: 'GANTI', label: 'HARUS DIGANTI', badgeClass: 'bg-rose-100 text-rose-800' };
+      }
+      if (treadEv.code === 'WASPADA' || ageEv.status === 'WASPADA') {
+        return { ...treadEv, code: 'WASPADA', label: 'WASPADA', badgeClass: 'bg-amber-100 text-amber-800' };
+      }
+      return treadEv;
+    }
+
+    function calcRemainingPct(depth) {
+      return Math.max(0, Math.min(100, Math.round(((depth - 1.6) / (8.0 - 1.6)) * 100)));
+    }
+
+    function getInspectionDateText() {
+      try {
+        return new Date().toLocaleDateString('id-ID', {
+          day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+      } catch {
+        return new Date().toISOString().slice(0, 16).replace('T', ' ');
+      }
+    }
+
+    // ---------- Per-Tire AI Tread Depth Analyzer ----------
+    function analyzeTreadImageForTire(tireId, dataUrl) {
+      const tire = TIRES.find((t) => t.id === tireId);
+      if (!tire) return;
+      const img = new Image();
+      img.onload = () => {
+        const off = document.createElement('canvas');
+        const scale = Math.min(1, 720 / img.width);
+        off.width = Math.round(img.width * scale);
+        off.height = Math.round(img.height * scale);
+        const octx = off.getContext('2d', { willReadFrequently: true });
+        octx.drawImage(img, 0, 0, off.width, off.height);
+
+        const w = off.width;
+        const h = off.height;
+        const imgData = octx.getImageData(0, 0, w, h).data;
+
+        const xStart = Math.floor(w * 0.12);
+        const xEnd = Math.floor(w * 0.88);
+        const yStart = Math.floor(h * 0.15);
+        const yEnd = Math.floor(h * 0.85);
+        const zoneWidth = Math.floor((xEnd - xStart) / 3);
+        const zoneNames = ['outer', 'center', 'inner'];
+        const zoneResults = {};
+        const grooveMask = [];
+
+        zoneNames.forEach((zName, zIdx) => {
+          const zx0 = xStart + zIdx * zoneWidth;
+          const zx1 = zx0 + zoneWidth;
+          const lums = [];
+          let edgeSum = 0;
+          let count = 0;
+
+          for (let y = yStart; y < yEnd; y += 2) {
+            for (let x = zx0; x < zx1; x += 2) {
+              const idx = (y * w + x) * 4;
+              const lum = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+              lums.push(lum);
+              if (x + 2 < w) {
+                const idxR = (y * w + (x + 2)) * 4;
+                const lumR = 0.299 * imgData[idxR] + 0.587 * imgData[idxR + 1] + 0.114 * imgData[idxR + 2];
+                edgeSum += Math.abs(lum - lumR);
+              }
+              count++;
+            }
+          }
+
+          const sorted = [...lums].sort((a, b) => a - b);
+          const p10 = sorted[Math.floor(sorted.length * 0.10)] || 0;
+          const p85 = sorted[Math.floor(sorted.length * 0.85)] || 1;
+          const shadowDepthRatio = Math.max(0, Math.min(1, (p85 - p10) / Math.max(30, p85)));
+          const avgEdge = edgeSum / Math.max(1, count);
+
+          const thresh = p10 + (p85 - p10) * 0.35;
+          let groovePixels = 0;
+          for (let y = yStart; y < yEnd; y += 4) {
+            for (let x = zx0; x < zx1; x += 4) {
+              const idx = (y * w + x) * 4;
+              const lum = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+              if (lum <= thresh) {
+                groovePixels++;
+                grooveMask.push({ x, y });
+              }
+            }
+          }
+          const grooveAreaRatio = groovePixels / Math.max(1, ((yEnd - yStart) / 4) * ((zx1 - zx0) / 4));
+          const edgeFactor = Math.min(1, avgEdge / 18);
+          const groovePresence = Math.min(1, grooveAreaRatio / 0.28);
+          const rawScore = 0.55 * shadowDepthRatio + 0.25 * edgeFactor + 0.20 * groovePresence;
+          zoneResults[zName] = +(Math.max(0.8, Math.min(8.2, 0.7 + rawScore * 7.3))).toFixed(1);
+        });
+
+        // Keep saved tread photo clean without orange/blue overlay lines
+
+        tire.zones = zoneResults;
+        tire.depth = Math.min(zoneResults.outer, zoneResults.center, zoneResults.inner);
+        tire.source = 'Vision AI';
+        tire.treadRawUrl = dataUrl;
+        tire.photoData = off.toDataURL('image/jpeg', 0.82);
+
+        renderAll();
+        showToast(`${tire.name}: Alur terukur ${tire.depth.toFixed(1)} mm oleh AI.`, 'success');
+      };
+      img.src = dataUrl;
+    }
+
+    // ---------- Per-Tire Smart 5-Pass Rotation-Tolerant AI DOT OCR Analyzer ----------
+    function buildAdaptiveDotPasses(srcCanvas) {
+      const makeAdaptive = (cropRatioW, cropRatioH, angleDeg, mode, radius, dilate) => {
+        const rw = Math.round(srcCanvas.width * cropRatioW);
+        const rh = Math.round(srcCanvas.height * cropRatioH);
+        const rx = Math.round((srcCanvas.width - rw) / 2);
+        const ry = Math.round((srcCanvas.height - rh) / 2);
+
+        const base = document.createElement('canvas');
+        const diag = Math.ceil(Math.hypot(rw, rh) * 1.6);
+        base.width = angleDeg !== 0 ? diag : rw * 2;
+        base.height = angleDeg !== 0 ? diag : rh * 2;
+        const bctx = base.getContext('2d', { willReadFrequently: true });
+        bctx.fillStyle = '#808080';
+        bctx.fillRect(0, 0, base.width, base.height);
+        if (angleDeg !== 0) {
+          bctx.save();
+          bctx.translate(base.width / 2, base.height / 2);
+          bctx.rotate((angleDeg * Math.PI) / 180);
+          bctx.drawImage(srcCanvas, rx, ry, rw, rh, -rw, -rh, rw * 2, rh * 2);
+          bctx.restore();
+        } else {
+          bctx.drawImage(srcCanvas, rx, ry, rw, rh, 0, 0, base.width, base.height);
+        }
+
+        const w = base.width;
+        const h = base.height;
+        const raw = bctx.getImageData(0, 0, w, h).data;
+        const lum = new Float32Array(w * h);
+        for (let i = 0; i < w * h; i++) {
+          const idx = i * 4;
+          lum[i] = 0.299 * raw[idx] + 0.587 * raw[idx + 1] + 0.114 * raw[idx + 2];
+        }
+
+        const integral = new Float32Array((w + 1) * (h + 1));
+        for (let y = 1; y <= h; y++) {
+          let rowSum = 0;
+          for (let x = 1; x <= w; x++) {
+            rowSum += lum[(y - 1) * w + (x - 1)];
+            integral[y * (w + 1) + x] = integral[(y - 1) * (w + 1) + x] + rowSum;
+          }
+        }
+
+        const bin = new Uint8Array(w * h);
+        for (let y = 0; y < h; y++) {
+          const y0 = Math.max(0, y - radius);
+          const y1 = Math.min(h - 1, y + radius);
+          for (let x = 0; x < w; x++) {
+            const x0 = Math.max(0, x - radius);
+            const x1 = Math.min(w - 1, x + radius);
+            const area = (x1 - x0 + 1) * (y1 - y0 + 1);
+            const sum = integral[(y1 + 1) * (w + 1) + (x1 + 1)]
+                      - integral[y0 * (w + 1) + (x1 + 1)]
+                      - integral[(y1 + 1) * (w + 1) + x0]
+                      + integral[y0 * (w + 1) + x0];
+            const localMean = sum / area;
+            const val = lum[y * w + x];
+            let isInk = false;
+            if (mode === 'both') isInk = Math.abs(val - localMean) > 10;
+            else if (mode === 'dark') isInk = (localMean - val) > 8;
+            else isInk = (val - localMean) > 8;
+            bin[y * w + x] = isInk ? 1 : 0;
+          }
+        }
+
+        // Optional 3x3 morphological dilation to merge embossed highlight+shadow strokes
+        const finalBin = new Uint8Array(w * h);
+        if (dilate) {
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              let hit = 0;
+              for (let dy = -1; dy <= 1 && !hit; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                  if (bin[(y + dy) * w + (x + dx)]) { hit = 1; break; }
+                }
+              }
+              finalBin[y * w + x] = hit;
+            }
+          }
+        } else {
+          finalBin.set(bin);
+        }
+
+        const out = bctx.createImageData(w, h);
+        const od = out.data;
+        for (let i = 0; i < w * h; i++) {
+          const pix = finalBin[i] ? 0 : 255;
+          const pIdx = i * 4;
+          od[pIdx] = od[pIdx + 1] = od[pIdx + 2] = pix;
+          od[pIdx + 3] = 255;
+        }
+        bctx.putImageData(out, 0, 0);
+        return base;
+      };
+
+      return [
+        { canvas: makeAdaptive(0.68, 0.52, 0, 'dark', 26, false), psm: '7', label: '0° Tajam' },
+        { canvas: makeAdaptive(0.68, 0.52, 14, 'dark', 26, false), psm: '7', label: 'Miring +14°' },
+        { canvas: makeAdaptive(0.68, 0.52, -14, 'dark', 26, false), psm: '7', label: 'Miring -14°' },
+        { canvas: makeAdaptive(0.70, 0.56, 14, 'both', 26, true), psm: '8', label: 'Emboss +14°' },
+        { canvas: makeAdaptive(0.70, 0.56, -14, 'both', 26, true), psm: '8', label: 'Emboss -14°' },
+        { canvas: makeAdaptive(0.72, 0.58, 28, 'dark', 26, false), psm: '7', label: 'Miring +28°' },
+        { canvas: makeAdaptive(0.72, 0.58, -28, 'dark', 26, false), psm: '7', label: 'Miring -28°' },
+        { canvas: makeAdaptive(0.74, 0.62, 42, 'both', 26, true), psm: '6', label: 'Miring +42°' },
+        { canvas: makeAdaptive(0.74, 0.62, -42, 'both', 26, true), psm: '6', label: 'Miring -42°' },
+        { canvas: makeAdaptive(0.76, 0.64, 50, 'both', 26, true), psm: '6', label: 'Miring +50°' },
+        { canvas: makeAdaptive(0.76, 0.64, -50, 'both', 26, true), psm: '6', label: 'Miring -50°' }
+      ];
+    }
+
+    function extractDotCandidates(rawText) {
+      if (!rawText) return [];
+      const normalized = rawText
+        .replace(/[OoQD]/g, '0')
+        .replace(/[Il|!]/g, '1')
+        .replace(/[Zz]/g, '2')
+        .replace(/[Ss]/g, '5')
+        .replace(/[Bb]/g, '8')
+        .replace(/[g]/g, '9');
+
+      const spaced = normalized.match(/\d[\s\-]?\d[\s\-]?\d[\s\-]?\d/g) || [];
+      const codes = spaced.map((m) => m.replace(/\D/g, '')).filter((m) => m.length === 4);
+      const currentYY = new Date().getFullYear() % 100;
+
+      return codes.map((code) => {
+        const ww = parseInt(code.slice(0, 2), 10);
+        const yy = parseInt(code.slice(2, 4), 10);
+        let score = 0;
+        if (ww >= 1 && ww <= 52) score += 50;
+        if (yy >= 14 && yy <= currentYY + 1) score += 50;
+        else if (yy >= 10 && yy <= currentYY + 1) score += 25;
+        return { code, score };
+      }).filter((c) => c.score >= 50);
+    }
+
+    async function analyzeDotImageForTire(tireId, dataUrl) {
+      const tire = TIRES.find((t) => t.id === tireId);
+      if (!tire) return;
+      const img = new Image();
+      img.onload = async () => {
+        const off = document.createElement('canvas');
+        off.width = 600;
+        off.height = Math.max(220, Math.round((img.height / img.width) * 600));
+        const octx = off.getContext('2d');
+        octx.filter = 'contrast(1.35) brightness(1.12)';
+        octx.drawImage(img, 0, 0, off.width, off.height);
+        octx.filter = 'none';
+
+        tire.dotPhotoData = off.toDataURL('image/jpeg', 0.85);
+        tire.dotRawUrl = dataUrl;
+        tire.ocrStatus = 'AI Scan 1/6...';
+        renderAll();
+
+        const apiKey = (document.getElementById('gemini-api-key')?.value || '').trim();
+        if (apiKey) {
+          try {
+            const b64 = dataUrl.split(',')[1];
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: 'Baca 4 digit kode produksi DOT ban (format WWYY, contoh 0624 atau 4717) dari foto dinding ban ini. Balas HANYA JSON: {"dot": "0624"}' },
+                    { inlineData: { mimeType: 'image/jpeg', data: b64 } }
+                  ]
+                }]
+              })
+            });
+            const data = await resp.json();
+            const cands = extractDotCandidates(data?.candidates?.[0]?.content?.parts?.[0]?.text || '');
+            if (cands.length > 0) {
+              tire.dotCode = cands[0].code;
+              tire.ocrStatus = `Gemini AI: ${cands[0].code}`;
+              renderAll();
+              showToast(`${tire.name}: Gemini AI membaca DOT ${cands[0].code}.`, 'success');
+              return;
+            }
+          } catch (e) {}
+        }
+
+        if (typeof Tesseract !== 'undefined') {
+          try {
+            const passes = buildAdaptiveDotPasses(off);
+            const votes = {}; // code -> { count, totalScore }
+            let bestCandidate = null;
+
+            for (let i = 0; i < passes.length; i++) {
+              tire.ocrStatus = `AI ${i + 1}/${passes.length} (${passes[i].label})...`;
+              renderTireCards();
+              const result = await Tesseract.recognize(passes[i].canvas, 'eng', {
+                tessedit_pageseg_mode: passes[i].psm,
+                tessedit_char_whitelist: '0123456789'
+              });
+              const cands = extractDotCandidates(result?.data?.text);
+              const conf = result?.data?.confidence || 40;
+              cands.forEach((c) => {
+                if (!votes[c.code]) votes[c.code] = { code: c.code, count: 0, totalScore: 0 };
+                votes[c.code].count += 1;
+                votes[c.code].totalScore += c.score + conf * 0.6;
+              });
+              // Only exit early if at least 2 different passes agree with high confidence
+              const topVote = Object.values(votes).sort((a, b) => (b.count * 100 + b.totalScore) - (a.count * 100 + a.totalScore))[0];
+              if (topVote && topVote.count >= 2 && i >= 3) {
+                bestCandidate = topVote;
+                break;
+              }
+            }
+            if (!bestCandidate) {
+              bestCandidate = Object.values(votes).sort((a, b) => (b.count * 100 + b.totalScore) - (a.count * 100 + a.totalScore))[0] || null;
+            }
+
+            if (bestCandidate) {
+              tire.dotCode = bestCandidate.code;
+              tire.ocrStatus = `AI Terbaca: ${bestCandidate.code}`;
+              renderAll();
+              showToast(`${tire.name}: AI membaca kode DOT "${bestCandidate.code}"!`, 'success');
+              return;
+            }
+            tire.ocrStatus = 'Kurang jelas — cek 4 digit';
+            showToast(`${tire.name}: Angka emboss kurang kontras. Silakan cek/ketik 4 digit DOT.`, 'warn');
+          } catch (e) {
+            tire.ocrStatus = 'Ketik 4 digit DOT';
+          }
+        } else {
+          tire.ocrStatus = 'Ketik 4 digit DOT';
+        }
+        renderAll();
+      };
+      img.src = dataUrl;
+    }
+
+    // ---------- Render 4 Dedicated Tire Cards ----------
+    function renderAll() {
+      renderTireCards();
+      renderSummary();
+      renderChart();
+      renderReportTable();
+      renderEmailContent();
+      try { if (window.lucide) lucide.createIcons(); } catch (e) {}
+    }
+
+    function renderTireCards() {
+      const container = document.getElementById('tire-cards-container');
+      container.innerHTML = '';
+
+      TIRES.forEach((tire) => {
+        const evalRes = evaluateCombinedTire(tire);
+        const ageEv = parseDotAge(tire.dotCode);
+        const pct = calcRemainingPct(tire.depth);
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3.5';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm sm:text-base text-slate-900">${tire.name}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">${tire.source}</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${evalRes.badgeClass}">${evalRes.label}</span>
+          </div>
+
+          <!-- Two Separate Upload Columns: Left = Tread Photo, Right = Year/DOT Photo -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Column 1: Foto Alur Ban -->
+            <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800">1. Foto Alur Ban</span>
+                <span class="text-xs font-extrabold text-amber-600">${tire.depth.toFixed(1)} mm (${pct}%)</span>
+              </div>
+
+              <div class="relative h-28 rounded-lg overflow-hidden bg-slate-900 border border-slate-200 flex items-center justify-center">
+                ${tire.photoData
+                  ? `<img src="${tire.photoData}" alt="Alur ${tire.name}" class="w-full h-full object-cover" />`
+                  : `<span class="text-[11px] text-slate-400 px-3 text-center">Belum ada foto alur ${tire.id}</span>`
+                }
+              </div>
+
+              <div class="grid grid-cols-2 gap-1.5">
+                <label class="cursor-pointer inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-800 transition">
+                  <i data-lucide="upload" class="w-3.5 h-3.5 text-sky-600"></i>
+                  Upload Alur
+                  <input type="file" accept="image/*" data-upload-tread="${tire.id}" class="hidden" />
+                </label>
+                <button type="button" data-cam-tread="${tire.id}" class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition">
+                  <i data-lucide="camera" class="w-3.5 h-3.5 text-amber-400"></i>
+                  Kamera Garis
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <input type="range" min="0.5" max="10.0" step="0.1" value="${tire.depth.toFixed(1)}" data-tire-range="${tire.id}" class="flex-1 accent-amber-500 cursor-pointer" />
+                <input type="number" min="0.5" max="12.0" step="0.1" value="${tire.depth.toFixed(1)}" data-tire-num="${tire.id}" class="w-14 text-right rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-xs font-bold text-slate-900" />
+              </div>
+              <div class="flex items-center justify-between gap-1 text-[10px] text-slate-500">
+                <span>Zona L/T/D: <strong>${tire.zones.outer.toFixed(1)}/${tire.zones.center.toFixed(1)}/${tire.zones.inner.toFixed(1)}</strong></span>
+                ${tire.photoData ? `<button type="button" data-rescan-tread="${tire.id}" class="text-sky-600 hover:text-sky-700 font-bold shrink-0 underline">Analisis AI</button>` : ''}
+              </div>
+            </div>
+
+            <!-- Column 2: Foto Tahun Produksi (DOT) -->
+            <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800">2. Foto Tahun (DOT)</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${ageEv.badgeClass}">${ageEv.ageYears.toFixed(1)} thn</span>
+              </div>
+
+              <div class="relative h-28 rounded-lg overflow-hidden bg-slate-900 border border-slate-200 flex items-center justify-center">
+                ${tire.dotPhotoData
+                  ? `<img src="${tire.dotPhotoData}" alt="DOT ${tire.name}" class="w-full h-full object-cover" />`
+                  : `<span class="text-[11px] text-slate-400 px-3 text-center">Belum ada foto tahun ${tire.id}</span>`
+                }
+              </div>
+
+              <div class="grid grid-cols-2 gap-1.5">
+                <label class="cursor-pointer inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-800 transition">
+                  <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-600"></i>
+                  Upload Tahun
+                  <input type="file" accept="image/*" data-upload-dot="${tire.id}" class="hidden" />
+                </label>
+                <button type="button" data-cam-dot="${tire.id}" class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition">
+                  <i data-lucide="camera" class="w-3.5 h-3.5 text-sky-400"></i>
+                  Kamera DOT
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <span class="text-[11px] font-semibold text-slate-600">Kode DOT:</span>
+                <input type="text" maxlength="4" value="${tire.dotCode}" data-dot-input="${tire.id}" class="w-20 text-center rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-extrabold tracking-widest text-slate-900" />
+              </div>
+              <div class="flex items-center justify-between gap-1 text-[10px] text-slate-500">
+                <span class="truncate">Prod: <strong>Mg ${ageEv.week || '-'}, ${ageEv.year || '-'}</strong> · ${tire.ocrStatus}</span>
+                ${tire.dotPhotoData ? `<button type="button" data-rescan-dot="${tire.id}" class="text-sky-600 hover:text-sky-700 font-bold shrink-0 underline">Scan Ulang</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      // Bind per-tire tread uploads
+      container.querySelectorAll('[data-upload-tread]').forEach((el) => {
+        el.addEventListener('change', (e) => {
+          const id = e.target.getAttribute('data-upload-tread');
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => analyzeTreadImageForTire(id, ev.target.result);
+          reader.readAsDataURL(file);
+        });
+      });
+
+      // Bind per-tire DOT uploads
+      container.querySelectorAll('[data-upload-dot]').forEach((el) => {
+        el.addEventListener('change', (e) => {
+          const id = e.target.getAttribute('data-upload-dot');
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => analyzeDotImageForTire(id, ev.target.result);
+          reader.readAsDataURL(file);
+        });
+      });
+
+      // Bind per-tire camera buttons
+      container.querySelectorAll('[data-cam-tread]').forEach((el) => {
+        el.addEventListener('click', () => {
+          cameraTargetTireId = el.getAttribute('data-cam-tread');
+          cameraTargetType = 'tread';
+          startCamera();
+        });
+      });
+      container.querySelectorAll('[data-cam-dot]').forEach((el) => {
+        el.addEventListener('click', () => {
+          cameraTargetTireId = el.getAttribute('data-cam-dot');
+          cameraTargetType = 'dot';
+          startCamera();
+        });
+      });
+
+      // Bind manual sliders & numbers
+      container.querySelectorAll('[data-tire-range]').forEach((el) => {
+        el.addEventListener('input', (e) => {
+          const id = e.target.getAttribute('data-tire-range');
+          const t = TIRES.find((x) => x.id === id);
+          if (t) {
+            const v = parseFloat(e.target.value) || 0;
+            t.depth = v;
+            t.zones = { outer: v, center: v, inner: v };
+            t.source = 'Manual';
+            renderAll();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-tire-num]').forEach((el) => {
+        el.addEventListener('change', (e) => {
+          const id = e.target.getAttribute('data-tire-num');
+          const t = TIRES.find((x) => x.id === id);
+          if (t) {
+            const val = Math.max(0.5, Math.min(12.0, parseFloat(e.target.value) || 0.5));
+            t.depth = val;
+            t.zones = { outer: val, center: val, inner: val };
+            t.source = 'Manual';
+            renderAll();
+          }
+        });
+      });
+
+      // Bind per-tire Tread AI rescan button
+      container.querySelectorAll('[data-rescan-tread]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const id = el.getAttribute('data-rescan-tread');
+          const t = TIRES.find((x) => x.id === id);
+          if (t && (t.treadRawUrl || t.photoData)) {
+            analyzeTreadImageForTire(id, t.treadRawUrl || t.photoData);
+          }
+        });
+      });
+
+      // Bind per-tire DOT rescan button
+      container.querySelectorAll('[data-rescan-dot]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const id = el.getAttribute('data-rescan-dot');
+          const t = TIRES.find((x) => x.id === id);
+          if (t && (t.dotRawUrl || t.dotPhotoData)) {
+            analyzeDotImageForTire(id, t.dotRawUrl || t.dotPhotoData);
+          }
+        });
+      });
+
+      // Bind per-tire DOT code input
+      container.querySelectorAll('[data-dot-input]').forEach((el) => {
+        el.addEventListener('change', (e) => {
+          const id = e.target.getAttribute('data-dot-input');
+          const t = TIRES.find((x) => x.id === id);
+          if (t) {
+            t.dotCode = e.target.value.replace(/\D/g, '').slice(0, 4);
+            renderAll();
+          }
+        });
+      });
+    }
+
+    function renderSummary() {
+      const depths = TIRES.map((t) => t.depth);
+      const minD = Math.min(...depths);
+      const avgD = depths.reduce((a, b) => a + b, 0) / depths.length;
+      const replaceCount = TIRES.filter((t) => evaluateCombinedTire(t).code === 'GANTI').length;
+      const warnCount = TIRES.filter((t) => evaluateCombinedTire(t).code === 'WASPADA').length;
+
+      document.getElementById('stat-min').textContent = `${minD.toFixed(1)} mm`;
+      document.getElementById('stat-avg').textContent = `${avgD.toFixed(1)} mm`;
+      const repEl = document.getElementById('stat-replace-count');
+      repEl.textContent = `${replaceCount} / 4`;
+
+      const pill = document.getElementById('overall-status-pill');
+      const headline = document.getElementById('overall-headline');
+      const subtext = document.getElementById('overall-subtext');
+      const iconBox = document.getElementById('overall-badge-icon');
+
+      if (replaceCount > 0) {
+        pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+        pill.textContent = 'HARUS DIGANTI';
+        headline.textContent = `Perhatian: ${replaceCount} Ban Harus Segera Diganti`;
+        subtext.textContent = `Ketebalan minimum ${minD.toFixed(1)} mm. Periksa posisi ban berstatus HARUS DIGANTI (alur < 1.6 mm atau usia > 5 tahun).`;
+        iconBox.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-rose-100 text-rose-700';
+        iconBox.innerHTML = '<i data-lucide="alert-octagon" class="w-6 h-6"></i>';
+        repEl.className = 'text-lg sm:text-xl font-bold text-rose-600';
+      } else if (warnCount > 0) {
+        pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+        pill.textContent = 'WASPADA / SEGERA GANTI';
+        headline.textContent = `${warnCount} Ban Mendekati Batas Minimum`;
+        subtext.textContent = `Ketebalan minimum ${minD.toFixed(1)} mm. Ban masih layak pakai sementara, namun disarankan menyiapkan penggantian.`;
+        iconBox.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-amber-100 text-amber-700';
+        iconBox.innerHTML = '<i data-lucide="alert-triangle" class="w-6 h-6"></i>';
+        repEl.className = 'text-lg sm:text-xl font-bold text-amber-600';
+      } else {
+        pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+        pill.textContent = 'BAIK / AMAN';
+        headline.textContent = 'Kondisi Semua Ban Baik — Aman Digunakan';
+        subtext.textContent = `Rata-rata ketebalan ${avgD.toFixed(1)} mm. Seluruh ban aman dari segi kedalaman alur maupun usia produksi.`;
+        iconBox.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-emerald-100 text-emerald-700';
+        iconBox.innerHTML = '<i data-lucide="shield-check" class="w-6 h-6"></i>';
+        repEl.className = 'text-lg sm:text-xl font-bold text-emerald-600';
+      }
+    }
+
+    function renderChart() {
+      const chartEl = document.getElementById('tread-chart');
+      if (!chartEl) return;
+      const ctxChart = chartEl.getContext('2d');
+      const labels = TIRES.map((t) => t.id);
+      const values = TIRES.map((t) => t.depth);
+      const colors = TIRES.map((t) => evaluateTire(t.depth).barColor);
+
+      if (typeof Chart === 'undefined') {
+        chartEl.width = chartEl.parentElement.clientWidth || 360;
+        chartEl.height = 220;
+        ctxChart.clearRect(0, 0, chartEl.width, chartEl.height);
+        const pad = 32;
+        const barW = Math.min(48, (chartEl.width - pad * 2) / 6);
+        const maxH = chartEl.height - 50;
+        labels.forEach((lbl, i) => {
+          const x = pad + i * ((chartEl.width - pad * 2) / 4) + 12;
+          const h = Math.min(maxH, (values[i] / 10) * maxH);
+          const y = chartEl.height - 26 - h;
+          ctxChart.fillStyle = colors[i];
+          ctxChart.fillRect(x, y, barW, h);
+          ctxChart.fillStyle = '#0f172a';
+          ctxChart.font = 'bold 11px sans-serif';
+          ctxChart.fillText(values[i].toFixed(1) + ' mm', x, y - 6);
+          ctxChart.fillText(lbl, x + barW / 4, chartEl.height - 8);
+        });
+        return;
+      }
+
+      if (treadChart) {
+        treadChart.data.datasets[0].data = values;
+        treadChart.data.datasets[0].backgroundColor = colors;
+        treadChart.update();
+        return;
+      }
+
+      treadChart = new Chart(ctxChart, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Tebal Minimum (mm)', data: values, backgroundColor: colors, borderRadius: 8, barPercentage: 0.55 },
+            { label: 'Batas Aman (3.0 mm)', data: [3.0, 3.0, 3.0, 3.0], type: 'line', borderColor: '#f59e0b', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false },
+            { label: 'Batas Wajib Ganti TWI (1.6 mm)', data: [1.6, 1.6, 1.6, 1.6], type: 'line', borderColor: '#e11d48', borderDash: [4, 4], borderWidth: 2, pointRadius: 0, fill: false }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, max: 10, title: { display: true, text: 'mm', font: { size: 11 } } } },
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    function renderReportTable() {
+      const tbody = document.getElementById('report-table-body');
+      tbody.innerHTML = '';
+      TIRES.forEach((t) => {
+        const ev = evaluateCombinedTire(t);
+        const ageEv = parseDotAge(t.dotCode);
+        const pct = calcRemainingPct(t.depth);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-3.5 py-2.5 font-semibold text-slate-900">${t.name}</td>
+          <td class="px-3.5 py-2.5 text-slate-700">${t.zones.outer.toFixed(1)} / ${t.zones.center.toFixed(1)} / ${t.zones.inner.toFixed(1)}</td>
+          <td class="px-3.5 py-2.5 font-bold text-slate-900">${t.depth.toFixed(1)} mm <span class="text-xs font-normal text-slate-500">(${pct}%)</span></td>
+          <td class="px-3.5 py-2.5 text-xs text-slate-700"><strong>${ageEv.ageYears.toFixed(1)} thn</strong> <span class="text-[11px] text-slate-500">(DOT ${t.dotCode})</span></td>
+          <td class="px-3.5 py-2.5">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${ev.badgeClass}">${ev.label}</span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const recBox = document.getElementById('report-recommendation-box');
+      const depths = TIRES.map((t) => t.depth);
+      const diff = Math.max(...depths) - Math.min(...depths);
+      const replaceList = TIRES.filter((t) => t.depth < 1.6).map((t) => t.name);
+      const warnList = TIRES.filter((t) => t.depth >= 1.6 && t.depth < 3.0).map((t) => t.name);
+      const expiredTires = TIRES.filter((t) => parseDotAge(t.dotCode).status === 'GANTI').map((t) => `${t.name} (${parseDotAge(t.dotCode).ageYears.toFixed(1)} thn)`);
+
+      let notesHtml = `<div class="font-bold text-slate-900">Rekomendasi &amp; Diagnosa Teknis:</div>`;
+      if (replaceList.length > 0) notesHtml += `<p>• <strong class="text-rose-700">Wajib Ganti Alur:</strong> Segera ganti ban ${replaceList.join(', ')} (di bawah TWI 1.6 mm).</p>`;
+      if (expiredTires.length > 0) notesHtml += `<p>• <strong class="text-rose-700">Umur Ban Kedaluwarsa (&gt; 5 Thn):</strong> ${expiredTires.join(', ')} disarankan diganti karena usia karet.</p>`;
+      if (warnList.length > 0) notesHtml += `<p>• <strong class="text-amber-700">Waspada Alur:</strong> ${warnList.join(', ')} mulai menipis (1.6–2.9 mm).</p>`;
+      if (replaceList.length === 0 && expiredTires.length === 0 && warnList.length === 0) notesHtml += `<p>• Seluruh ban dalam kondisi baik dari sisi ketebalan alur maupun umur produksi.</p>`;
+      if (diff >= 1.5) notesHtml += `<p>• Selisih ketebalan antar ban ${diff.toFixed(1)} mm; disarankan rotasi ban berkala.</p>`;
+      recBox.innerHTML = notesHtml;
+    }
+
+    function buildEmailText() {
+      const owner = document.getElementById('meta-owner').value.trim() || '-';
+      const plate = document.getElementById('meta-plate').value.trim() || '-';
+      const tireSize = document.getElementById('meta-tiresize').value.trim() || '-';
+      const odo = document.getElementById('meta-odo').value.trim() || '-';
+      const technician = document.getElementById('meta-technician').value.trim() || '-';
+      const advisor = document.getElementById('meta-advisor').value.trim() || '-';
+      const extraNotes = document.getElementById('email-notes').value.trim();
+
+      const depths = TIRES.map((t) => t.depth);
+      const minD = Math.min(...depths);
+      const avgD = depths.reduce((a, b) => a + b, 0) / depths.length;
+      const replaceCount = TIRES.filter((t) => evaluateCombinedTire(t).code === 'GANTI').length;
+      const warnCount = TIRES.filter((t) => evaluateCombinedTire(t).code === 'WASPADA').length;
+
+      let conclusion = 'BAIK / AMAN DIGUNAKAN';
+      if (replaceCount > 0) conclusion = `HARUS DIGANTI (${replaceCount} ban tidak layak)`;
+      else if (warnCount > 0) conclusion = `WASPADA (${warnCount} ban perlu perhatian)`;
+
+      const lines = [
+        'LAPORAN HASIL PEMERIKSAAN 4 BAN (TIRECHECK AI)',
+        '==================================================',
+        `Tanggal       : ${getInspectionDateText()}`,
+        `Pemilik       : ${owner}`,
+        `Kendaraan     : ${plate}`,
+        `Ukuran Ban    : ${tireSize}`,
+        `Odometer      : ${odo}`,
+        `Teknisi       : ${technician}`,
+        `Service Adv.  : ${advisor}`,
+        '',
+        `KESIMPULAN    : ${conclusion}`,
+        `Rata-rata     : ${avgD.toFixed(1)} mm (Minimum: ${minD.toFixed(1)} mm)`,
+        '',
+        'RINCIAN PER POSISI BAN:',
+        ...TIRES.map((t) => {
+          const ev = evaluateCombinedTire(t);
+          const ageEv = parseDotAge(t.dotCode);
+          return `- ${t.name.padEnd(20, ' ')}: ${t.depth.toFixed(1)} mm [${t.zones.outer.toFixed(1)}/${t.zones.center.toFixed(1)}/${t.zones.inner.toFixed(1)}] | DOT ${t.dotCode} (${ageEv.ageYears.toFixed(1)} thn) | ${ev.label}`;
+        })
+      ];
+      if (extraNotes) lines.push('', `CATATAN TAMBAHAN:\n${extraNotes}`);
+      lines.push('', 'Lampiran PDF berisi tabel, grafik, dan foto alur + tahun tiap ban.');
+      return { subject: `[Report Ban PDF] ${plate} — ${conclusion}`, body: lines.join('\n') };
+    }
+
+    function renderEmailContent() {
+      const { subject, body } = buildEmailText();
+      const subjInput = document.getElementById('email-subject');
+      if (!subjInput.dataset.edited) subjInput.value = subject;
+      document.getElementById('email-body-preview').value = body;
+    }
+
+    // ---------- Clean 2-Page PDF Generator ----------
+    function buildPdfDocument() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('Pustaka PDF belum siap. Mencoba cetak browser...', 'warn');
+        window.print();
+        return null;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+      const owner = document.getElementById('meta-owner').value.trim() || '-';
+      const plate = document.getElementById('meta-plate').value.trim() || '-';
+      const tireSize = document.getElementById('meta-tiresize').value.trim() || '-';
+      const odo = document.getElementById('meta-odo').value.trim() || '-';
+      const technician = document.getElementById('meta-technician').value.trim() || '-';
+      const advisor = document.getElementById('meta-advisor').value.trim() || '-';
+      const extraNotes = document.getElementById('email-notes').value.trim();
+
+      const depths = TIRES.map((t) => t.depth);
+      const minD = Math.min(...depths);
+      const avgD = depths.reduce((a, b) => a + b, 0) / depths.length;
+      const replaceCount = TIRES.filter((t) => evaluateCombinedTire(t).code === 'GANTI').length;
+      const warnCount = TIRES.filter((t) => evaluateCombinedTire(t).code === 'WASPADA').length;
+
+      let conclusion = 'BAIK / AMAN DIGUNAKAN';
+      let badgeRgb = [16, 185, 129];
+      if (replaceCount > 0) { conclusion = `HARUS DIGANTI (${replaceCount} BAN TIDAK LAYAK)`; badgeRgb = [225, 29, 72]; }
+      else if (warnCount > 0) { conclusion = `WASPADA (${warnCount} BAN PERLU PERHATIAN)`; badgeRgb = [245, 158, 11]; }
+
+      // === PAGE 1: Ringkasan, Tabel & Grafik ===
+      doc.setFillColor(15, 23, 42);
+      doc.rect(0, 0, 210, 24, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(15);
+      doc.text('LAPORAN PEMERIKSAAN KEDALAMAN & UMUR BAN', 14, 11);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(203, 213, 225);
+      doc.text(`TireCheck AI  |  Tanggal: ${getInspectionDateText()}`, 14, 18);
+
+      // Conclusion Banner
+      doc.setFillColor(badgeRgb[0], badgeRgb[1], badgeRgb[2]);
+      doc.roundedRect(14, 30, 182, 13, 2, 2, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.text(`KESIMPULAN: ${conclusion}`, 18, 38.5);
+      doc.setFontSize(9);
+      doc.text(`Min: ${minD.toFixed(1)} mm  |  Rata-rata: ${avgD.toFixed(1)} mm`, 140, 38.5);
+
+      // Vehicle Metadata Box (with Teknisi & Service Advisor)
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(14, 48, 182, 26, 2, 2, 'FD');
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Pemilik:', 18, 55); doc.setFont('helvetica', 'normal'); doc.text(owner, 38, 55);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Kendaraan:', 18, 61.5); doc.setFont('helvetica', 'normal'); doc.text(plate, 38, 61.5);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Teknisi:', 18, 68); doc.setFont('helvetica', 'normal'); doc.text(technician, 38, 68);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Ukuran Ban:', 110, 55); doc.setFont('helvetica', 'normal'); doc.text(tireSize, 136, 55);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Odometer:', 110, 61.5); doc.setFont('helvetica', 'normal'); doc.text(odo, 136, 61.5);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Service Adv.:', 110, 68); doc.setFont('helvetica', 'normal'); doc.text(advisor, 136, 68);
+
+      // 4-Tire Summary Table
+      let y = 80;
+      doc.setFillColor(241, 245, 249);
+      doc.rect(14, y, 182, 8, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.text('Posisi Ban', 17, y + 5.5);
+      doc.text('L / T / D (mm)', 60, y + 5.5);
+      doc.text('Sisa Alur', 96, y + 5.5);
+      doc.text('Umur (DOT)', 126, y + 5.5);
+      doc.text('Kesimpulan', 162, y + 5.5);
+      y += 12;
+
+      doc.setFont('helvetica', 'normal');
+      TIRES.forEach((t) => {
+        const ev = evaluateCombinedTire(t);
+        const ageEv = parseDotAge(t.dotCode);
+        const pct = calcRemainingPct(t.depth);
+        doc.setTextColor(15, 23, 42);
+        doc.text(t.name, 17, y);
+        doc.text(`${t.zones.outer.toFixed(1)} / ${t.zones.center.toFixed(1)} / ${t.zones.inner.toFixed(1)}`, 60, y);
+        doc.text(`${t.depth.toFixed(1)} mm (${pct}%)`, 96, y);
+        doc.text(`${ageEv.ageYears.toFixed(1)} thn (${t.dotCode})`, 126, y);
+        doc.setFont('helvetica', 'bold');
+        doc.text(ev.label, 162, y);
+        doc.setFont('helvetica', 'normal');
+        doc.setDrawColor(226, 232, 240);
+        doc.line(14, y + 2.5, 196, y + 2.5);
+        y += 8;
+      });
+
+      // Dedicated High-Res Proportional PDF Chart (960x460 -> 182x87mm, never squished!)
+      try {
+        const pc = document.createElement('canvas');
+        pc.width = 960;
+        pc.height = 460;
+        const pctx = pc.getContext('2d');
+        pctx.fillStyle = '#ffffff';
+        pctx.fillRect(0, 0, 960, 460);
+
+        const padL = 78, padR = 40, padT = 36, padB = 82;
+        const plotW = 960 - padL - padR;
+        const plotH = 460 - padT - padB;
+        const maxVal = 10;
+
+        // Gridlines & Y-axis labels
+        pctx.font = '600 18px Inter, sans-serif';
+        pctx.textAlign = 'right';
+        pctx.textBaseline = 'middle';
+        for (let v = 0; v <= 10; v += 2) {
+          const gy = padT + plotH - (v / maxVal) * plotH;
+          pctx.strokeStyle = v === 0 ? '#94a3b8' : '#e2e8f0';
+          pctx.lineWidth = v === 0 ? 2 : 1.5;
+          pctx.beginPath();
+          pctx.moveTo(padL, gy);
+          pctx.lineTo(padL + plotW, gy);
+          pctx.stroke();
+          pctx.fillStyle = '#475569';
+          pctx.fillText(`${v} mm`, padL - 12, gy);
+        }
+
+        // Threshold dashed lines (3.0 mm & 1.6 mm)
+        const drawThreshold = (val, color, label) => {
+          const ty = padT + plotH - (val / maxVal) * plotH;
+          pctx.save();
+          pctx.strokeStyle = color;
+          pctx.lineWidth = 2.5;
+          pctx.setLineDash([10, 7]);
+          pctx.beginPath();
+          pctx.moveTo(padL, ty);
+          pctx.lineTo(padL + plotW, ty);
+          pctx.stroke();
+
+          pctx.restore();
+        };
+        drawThreshold(3.0, '#d97706', 'Batas Aman (3.0 mm)');
+        drawThreshold(1.6, '#e11d48', 'Batas Wajib Ganti TWI (1.6 mm)');
+
+        // Rounded Bars with Value Labels
+        const colW = plotW / 4;
+        const barW = 92;
+        TIRES.forEach((t, i) => {
+          const cx = padL + colW * i + colW / 2;
+          const bx = cx - barW / 2;
+          const bh = Math.min(plotH, (t.depth / maxVal) * plotH);
+          const by = padT + plotH - bh;
+          const ev = evaluateTire(t.depth);
+
+          pctx.fillStyle = ev.barColor;
+          pctx.beginPath();
+          pctx.roundRect(bx, by, barW, bh, [10, 10, 0, 0]);
+          pctx.fill();
+
+          // Value on top of bar
+          pctx.fillStyle = '#0f172a';
+          pctx.font = 'bold 20px Inter, sans-serif';
+          pctx.textAlign = 'center';
+          pctx.fillText(`${t.depth.toFixed(1)} mm`, cx, by - 16);
+
+          // X-axis Tire Label
+          pctx.fillStyle = '#1e293b';
+          pctx.font = 'bold 19px Inter, sans-serif';
+          pctx.fillText(t.id, cx, padT + plotH + 26);
+        });
+
+        // Legend at bottom
+        pctx.font = '600 16px Inter, sans-serif';
+        pctx.textAlign = 'left';
+        const legItems = [
+          { color: '#10b981', text: 'Baik (>= 3.0 mm)' },
+          { color: '#f59e0b', text: 'Waspada (1.6 - 2.9 mm)' },
+          { color: '#e11d48', text: 'Harus Diganti (< 1.6 mm)' }
+        ];
+        let lx = padL;
+        legItems.forEach((item) => {
+          pctx.fillStyle = item.color;
+          pctx.fillRect(lx, 426, 18, 18);
+          pctx.fillStyle = '#334155';
+          pctx.fillText(item.text, lx + 26, 435);
+          lx += 265;
+        });
+
+        const chartImg = pc.toDataURL('image/png', 1.0);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.setTextColor(15, 23, 42);
+        doc.text('Grafik Ketebalan Alur Ban vs Batas Keselamatan:', 14, y + 6);
+        doc.addImage(chartImg, 'PNG', 14, y + 9, 182, 87);
+        y += 100;
+      } catch (e) {}
+
+      if (extraNotes) {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.text('Catatan Teknisi:', 14, y + 4);
+        doc.setFont('helvetica', 'normal');
+        doc.text(doc.splitTextToSize(extraNotes, 180), 14, y + 9.5);
+      }
+
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text('Halaman 1 dari 2 — Ringkasan Pemeriksaan', 14, 288);
+
+      // === PAGE 2: Lampiran Foto 4 Ban Tertata Rapi (Kiri: Alur, Kanan: Tahun/DOT) ===
+      doc.addPage();
+      doc.setFillColor(15, 23, 42);
+      doc.rect(0, 0, 210, 18, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.text('LAMPIRAN FOTO PEMERIKSAAN 4 POSISI BAN', 14, 11.5);
+
+      const statusRgb = (code) => {
+        if (code === 'GANTI') return [225, 29, 72];
+        if (code === 'WASPADA') return [217, 119, 6];
+        return [16, 185, 129];
+      };
+
+      TIRES.forEach((t, idx) => {
+        const treadEv = evaluateTire(t.depth);
+        const ageEv = parseDotAge(t.dotCode);
+        const combEv = evaluateCombinedTire(t);
+        const cardY = 23 + idx * 63;
+
+        // Card container
+        doc.setDrawColor(203, 213, 225);
+        doc.setFillColor(248, 250, 252);
+        doc.roundedRect(14, cardY, 182, 58, 2, 2, 'FD');
+
+        // Card header bar
+        doc.setFillColor(226, 232, 240);
+        doc.rect(14, cardY, 182, 8, 'F');
+        doc.setTextColor(15, 23, 42);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.text(`${idx + 1}. ${t.name}`, 17, cardY + 5.5);
+
+        // Combined status pill in card header
+        const cRgb = statusRgb(combEv.code);
+        doc.setFillColor(cRgb[0], cRgb[1], cRgb[2]);
+        doc.roundedRect(156, cardY + 1.5, 37, 5, 1, 1, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(7.5);
+        doc.text(combEv.label, 174.5, cardY + 5, { align: 'center' });
+
+        // Left Slot: Foto Alur Ban + Indicator Badge
+        const leftX = 18;
+        const rightX = 107;
+        const imgY = cardY + 10.5;
+        const imgW = 84;
+        const imgH = 38;
+
+        doc.setDrawColor(203, 213, 225);
+        doc.setFillColor(255, 255, 255);
+        doc.rect(leftX, imgY, imgW, imgH, 'FD');
+        if (t.photoData) {
+          try { doc.addImage(t.photoData, 'JPEG', leftX, imgY, imgW, imgH); } catch (e) {}
+        } else {
+          doc.setTextColor(148, 163, 184);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8);
+          doc.text('Belum ada foto alur', leftX + 26, imgY + 20);
+        }
+
+        // Tread Indicator Pill + Text
+        const tRgb = statusRgb(treadEv.code);
+        doc.setFillColor(tRgb[0], tRgb[1], tRgb[2]);
+        doc.roundedRect(leftX, imgY + imgH + 1.8, 22, 4.8, 1, 1, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7);
+        doc.text(treadEv.code, leftX + 11, imgY + imgH + 5.1, { align: 'center' });
+        doc.setTextColor(30, 41, 59);
+        doc.setFontSize(8);
+        doc.text(`Alur: ${t.depth.toFixed(1)} mm (${calcRemainingPct(t.depth)}%)`, leftX + 24, imgY + imgH + 5.1);
+
+        // Right Slot: Foto Kode Tahun (DOT) + Indicator Badge
+        doc.setDrawColor(203, 213, 225);
+        doc.setFillColor(255, 255, 255);
+        doc.rect(rightX, imgY, imgW, imgH, 'FD');
+        if (t.dotPhotoData) {
+          try { doc.addImage(t.dotPhotoData, 'JPEG', rightX, imgY, imgW, imgH); } catch (e) {}
+        } else {
+          doc.setTextColor(148, 163, 184);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8);
+          doc.text('Belum ada foto tahun (DOT)', rightX + 22, imgY + 20);
+        }
+
+        // Age Indicator Pill + Text
+        const aRgb = statusRgb(ageEv.status);
+        doc.setFillColor(aRgb[0], aRgb[1], aRgb[2]);
+        doc.roundedRect(rightX, imgY + imgH + 1.8, 22, 4.8, 1, 1, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7);
+        doc.text(ageEv.status, rightX + 11, imgY + imgH + 5.1, { align: 'center' });
+        doc.setTextColor(30, 41, 59);
+        doc.setFontSize(8);
+        doc.text(`DOT ${t.dotCode} (${ageEv.year || '-'}, ${ageEv.ageYears.toFixed(1)} thn)`, rightX + 24, imgY + imgH + 5.1);
+      });
+
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text('Halaman 2 dari 2 — Lampiran Foto Alur & Tahun Produksi 4 Ban', 14, 288);
+
+      return doc;
+    }
+
+    function exportPdf(openInTab = false) {
+      const doc = buildPdfDocument();
+      if (!doc) return false;
+      const plate = (document.getElementById('meta-plate').value.trim() || 'kendaraan').replace(/[^a-zA-Z0-9_-]+/g, '-');
+      const filename = `Report-Ban-${plate}-${new Date().toISOString().slice(0, 10)}.pdf`;
+      if (openInTab) {
+        window.open(doc.output('bloburl'), '_blank');
+        showToast('PDF dibuka di tab baru.', 'success');
+      } else {
+        doc.save(filename);
+        showToast(`PDF "${filename}" berhasil diunduh!`, 'success');
+      }
+      return true;
+    }
+
+    // ---------- Live Camera Logic ----------
+    let cameraStream = null;
+    let cameraFacing = 'environment';
+    let showCamGuides = true;
+
+    async function startCamera() {
+      const modal = document.getElementById('camera-modal');
+      const video = document.getElementById('camera-video');
+      const fallback = document.getElementById('camera-fallback');
+      const tire = TIRES.find((t) => t.id === cameraTargetTireId);
+      document.getElementById('camera-modal-title').textContent = `Kamera ${cameraTargetType === 'dot' ? 'Kode DOT' : 'Alur Ban'} — ${tire ? tire.name : ''}`;
+
+      modal.classList.remove('hidden');
+      fallback.classList.add('hidden');
+      video.classList.remove('hidden');
+      try { if (window.lucide) lucide.createIcons(); } catch (e) {}
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        video.classList.add('hidden');
+        fallback.classList.remove('hidden');
+        return;
+      }
+      stopCameraStream();
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: cameraFacing, width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false
+        });
+        video.srcObject = cameraStream;
+        await video.play();
+      } catch (err) {
+        video.classList.add('hidden');
+        fallback.classList.remove('hidden');
+      }
+    }
+
+    function stopCameraStream() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((t) => t.stop());
+        cameraStream = null;
+      }
+    }
+
+    document.getElementById('btn-close-camera').addEventListener('click', () => {
+      stopCameraStream();
+      document.getElementById('camera-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-switch-camera').addEventListener('click', () => {
+      cameraFacing = cameraFacing === 'environment' ? 'user' : 'environment';
+      startCamera();
+    });
+    document.getElementById('btn-toggle-cam-grid').addEventListener('click', () => {
+      showCamGuides = !showCamGuides;
+      document.getElementById('camera-guides').classList.toggle('hidden', !showCamGuides);
+      document.getElementById('btn-toggle-cam-grid').textContent = showCamGuides ? 'Garis: Aktif' : 'Garis: Mati';
+    });
+    document.getElementById('fallback-camera-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      stopCameraStream();
+      document.getElementById('camera-modal').classList.add('hidden');
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        if (cameraTargetType === 'dot') analyzeDotImageForTire(cameraTargetTireId, ev.target.result);
+        else analyzeTreadImageForTire(cameraTargetTireId, ev.target.result);
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btn-fallback-upload').addEventListener('click', () => {
+      stopCameraStream();
+      document.getElementById('camera-modal').classList.add('hidden');
+      const sel = cameraTargetType === 'dot' ? `[data-upload-dot="${cameraTargetTireId}"]` : `[data-upload-tread="${cameraTargetTireId}"]`;
+      const inp = document.querySelector(sel);
+      if (inp) inp.click();
+    });
+    document.getElementById('btn-capture-photo').addEventListener('click', () => {
+      const video = document.getElementById('camera-video');
+      if (!video.videoWidth) return;
+      const cap = document.createElement('canvas');
+      cap.width = video.videoWidth;
+      cap.height = video.videoHeight;
+      cap.getContext('2d').drawImage(video, 0, 0);
+      const dataUrl = cap.toDataURL('image/jpeg', 0.9);
+      stopCameraStream();
+      document.getElementById('camera-modal').classList.add('hidden');
+      if (cameraTargetType === 'dot') analyzeDotImageForTire(cameraTargetTireId, dataUrl);
+      else analyzeTreadImageForTire(cameraTargetTireId, dataUrl);
+    });
+
+    // ---------- Global Actions ----------
+    document.getElementById('btn-reset-all').addEventListener('click', () => {
+      const defaults = [5.8, 5.5, 5.2, 4.9];
+      const dots = ['4224', '4224', '1823', '1823'];
+      TIRES.forEach((t, idx) => {
+        const d = defaults[idx];
+        t.depth = d;
+        t.zones = { outer: d, center: +(d + 0.1).toFixed(1), inner: d };
+        t.source = 'Default';
+        t.photoData = null;
+        t.dotCode = dots[idx];
+        t.dotPhotoData = null;
+        t.ocrStatus = 'Belum diupload';
+      });
+      renderAll();
+      showToast('Semua data ban dikembalikan ke default.', 'info');
+    });
+
+    ['meta-owner', 'meta-plate', 'meta-tiresize', 'meta-odo', 'meta-technician', 'meta-advisor', 'email-notes'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', renderEmailContent);
+    });
+    document.getElementById('email-subject').addEventListener('input', (e) => {
+      e.target.dataset.edited = e.target.value.trim() ? '1' : '';
+    });
+
+    document.getElementById('btn-copy-email').addEventListener('click', () => {
+      const text = document.getElementById('email-body-preview').value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Isi report email disalin!', 'success'), () => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.getElementById('email-body-preview');
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Isi report email disalin!', 'success');
+      } catch {
+        showToast('Silakan salin manual dari kotak preview.', 'warn');
+      }
+    }
+
+    document.getElementById('btn-print').addEventListener('click', () => exportPdf(false));
+    document.getElementById('btn-open-pdf').addEventListener('click', () => exportPdf(true));
+    document.getElementById('btn-download-pdf-only').addEventListener('click', () => exportPdf(false));
+
+    document.getElementById('btn-send-mailto').addEventListener('click', () => {
+      exportPdf(false);
+      const to = document.getElementById('email-to').value.trim();
+      const subject = document.getElementById('email-subject').value.trim();
+      const body = document.getElementById('email-body-preview').value;
+      setTimeout(() => { window.open(`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank'); }, 450);
+      showToast('PDF diunduh! Lampirkan file PDF tersebut pada email yang terbuka.', 'info');
+    });
+
+    document.getElementById('btn-send-whatsapp').addEventListener('click', () => {
+      exportPdf(false);
+      const body = document.getElementById('email-body-preview').value;
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(body)}`;
+      setTimeout(() => { window.open(waUrl, '_blank', 'noopener,noreferrer'); }, 450);
+      showToast('PDF diunduh! Pilih kontak di WhatsApp lalu lampirkan file PDF tersebut.', 'success');
+    });
+
+    document.getElementById('btn-send-gmail').addEventListener('click', () => {
+      exportPdf(false);
+      const to = document.getElementById('email-to').value.trim();
+      const subject = document.getElementById('email-subject').value.trim();
+      const body = document.getElementById('email-body-preview').value;
+      setTimeout(() => { window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank', 'noopener,noreferrer'); }, 450);
+      showToast('PDF diunduh! Lampirkan file PDF tersebut di Gmail Web.', 'success');
+    });
+
+    document.getElementById('btn-download-txt').addEventListener('click', () => {
+      const body = document.getElementById('email-body-preview').value;
+      const blob = new Blob([body], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `report-tebal-ban-${new Date().toISOString().slice(0, 10)}.txt`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('File report (.txt) diunduh.', 'success');
+    });
+
+    document.getElementById('btn-nav-measure').addEventListener('click', () => document.getElementById('section-measure').scrollIntoView({ behavior: 'smooth' }));
+    document.getElementById('btn-nav-report').addEventListener('click', () => document.getElementById('section-report').scrollIntoView({ behavior: 'smooth' }));
+
+    // ---------- Init ----------
+    renderAll();
+  </script>
+</body>
+</html>
