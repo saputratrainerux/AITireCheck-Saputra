@@ -55,6 +55,44 @@
     }
     .spin { animation: spin 0.9s linear infinite; }
 
+    /* Official-style Sign in with Google button */
+    .gsi-material-button {
+      -moz-user-select: none;
+      -webkit-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      appearance: none;
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      color: #1f2937;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      height: 36px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .gsi-material-button:hover {
+      background-color: #f8fafc;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.15);
+    }
+    .gsi-material-button:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+    .gsi-material-button-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
     /* CSS Print Cadangan A4 Portrait */
     @media print {
       @page {
@@ -150,7 +188,7 @@
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
           <span class="hidden sm:inline">Pengaturan</span>
-          <span id="dot-settings-status" class="absolute top-1 right-1 w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="dot-settings-status" class="absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-400"></span>
         </button>
       </div>
     </div>
@@ -187,7 +225,7 @@
         <div class="bg-navy text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <h2 class="text-base font-bold">Langkah 1 — Data Kendaraan &amp; Pelanggan</h2>
-            <p class="text-xs text-slate-300 mt-0.5">Tanpa login. Data otomatis masuk ke PDF A4 Vector HD, Google Sheets &amp; pesan WhatsApp.</p>
+            <p class="text-xs text-slate-300 mt-0.5">Tanpa login. Data otomatis masuk ke PDF A4 Vector HD, Google Drive pemilik &amp; pesan WhatsApp.</p>
           </div>
           <span id="badge-step1-doc" class="self-start sm:self-auto font-mono text-[11px] font-bold bg-white/10 border border-white/20 px-2.5 py-1 rounded-lg">TC-20261221-0000</span>
         </div>
@@ -347,7 +385,7 @@
           <div class="bg-navy text-white px-5 py-4 flex items-center justify-between gap-2">
             <div>
               <h2 class="text-base font-bold">Langkah 4 — Ekspor PDF, Google Drive &amp; WhatsApp</h2>
-              <p class="text-xs text-slate-300">PDF A4 Vector HD siap diunduh, dikirim via WhatsApp, atau disimpan ke Drive + Sheets (25 kolom).</p>
+              <p class="text-xs text-slate-300">PDF A4 Vector HD siap diunduh, dikirim via WhatsApp, atau disimpan otomatis ke Google Drive pemilik.</p>
             </div>
           </div>
 
@@ -374,7 +412,7 @@
               </button>
               <button id="btn-upload-drive" type="button" onclick="uploadPdfToDrive()" class="py-3 px-4 rounded-xl bg-diagRed hover:bg-red-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/></svg>
-                Simpan ke Google Drive &amp; Sheets
+                Simpan ke Google Drive
               </button>
               <button type="button" onclick="window.print()" class="py-3 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-navy font-bold text-sm transition flex items-center justify-center gap-2">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
@@ -382,12 +420,18 @@
               </button>
             </div>
 
+            <!-- Owner-only Drive Info Box (shown only if server auto-save is unavailable) -->
+            <div id="drive-auth-prompt" class="hidden rounded-xl p-4 border border-amber-200 bg-amber-50">
+              <p class="text-xs font-bold text-amber-900">Penyimpanan Google Drive Pemilik Belum Aktif</p>
+              <p class="text-[11px] text-amber-800 mt-0.5">Laporan hanya disimpan ke Google Drive pemilik aplikasi tanpa login pengunjung. Hubungi pemilik jika penyimpanan belum tersedia.</p>
+            </div>
+
             <!-- Drive Result Box -->
             <div id="drive-status-box" class="hidden rounded-xl p-4 border text-xs sm:text-sm"></div>
           </div>
         </div>
 
-        <!-- Side Card: Config Summary -->
+        <!-- Side Card: Config Summary (Visitor sees only owner Drive folder link) -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-4">
           <div class="space-y-3">
             <h3 class="text-sm font-bold text-navy flex items-center gap-2">
@@ -396,28 +440,32 @@
             </h3>
             <div class="space-y-2 text-xs bg-slate-50 rounded-xl p-3.5 border border-slate-200">
               <div class="flex justify-between gap-2">
-                <span class="text-slate-500">Google Apps Script:</span>
-                <span id="status-gas-text" class="font-bold text-amber-600">Belum diatur</span>
+                <span class="text-slate-500">Penyimpanan:</span>
+                <span id="status-gas-text" class="font-bold text-amber-600 truncate max-w-[175px]">Drive Pemilik</span>
+              </div>
+              <div class="flex justify-between items-center gap-2">
+                <span class="text-slate-500">Folder Drive:</span>
+                <a id="status-folder-link" href="https://drive.google.com/drive/folders/1NyvuX30LDAwWySMxBgRN-8sZBj0kvfj_" target="_blank" rel="noopener" class="font-bold text-blue-600 hover:underline truncate max-w-[165px]">Buka Folder Drive ↗</a>
               </div>
               <div class="flex justify-between gap-2">
-                <span class="text-slate-500">Gemini AI Key:</span>
-                <span id="status-ai-text" class="font-bold text-slate-600">Belum diatur</span>
+                <span class="text-slate-500">AI Vision:</span>
+                <span id="status-ai-text" class="font-bold text-safe">Aktif (Server)</span>
               </div>
               <div class="flex justify-between gap-2">
                 <span class="text-slate-500">Model AI Vision:</span>
-                <span id="status-model-text" class="font-mono font-bold text-navy">gemini-2.5-flash</span>
+                <span id="status-model-text" class="font-mono font-bold text-navy">gemini-helium</span>
               </div>
               <div class="flex justify-between gap-2">
-                <span class="text-slate-500">Link Drive Saat Ini:</span>
+                <span class="text-slate-500">Link PDF Saat Ini:</span>
                 <span id="status-drivelink-text" class="font-bold text-slate-500">Belum di-upload</span>
               </div>
             </div>
-            <p class="text-[11px] text-slate-500 leading-relaxed">
-              Upload Drive mengirim <b>text/plain;charset=utf-8</b> berisi PDF Base64 + <b>25 kolom logRow</b> agar bebas blokir CORS preflight.
+            <p id="status-workspace-detail" class="text-[11px] text-slate-500 leading-relaxed">
+              Semua laporan PDF tersimpan otomatis hanya ke folder Google Drive pemilik tanpa login pengunjung.
             </p>
           </div>
           <button type="button" onclick="openSettingsModal()" class="w-full py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-navy transition">
-            Buka Pengaturan Drive, AI &amp; Code.gs
+            Pengaturan AI &amp; Bengkel
           </button>
         </div>
       </div>
@@ -523,62 +571,78 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: PENGATURAN DRIVE & AI ==================== -->
+  <!-- ==================== MODAL: PENGATURAN AI & BENGKEL ==================== -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 no-print">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="bg-navy text-white px-5 py-4 flex items-center justify-between">
         <div>
-          <h3 class="font-bold text-base">Pengaturan Google Drive, AI Vision &amp; Bengkel</h3>
-          <p class="text-xs text-slate-300">Disimpan aman di perangkat Anda (localStorage)</p>
+          <h3 class="font-bold text-base">Pengaturan AI Vision &amp; Bengkel</h3>
+          <p class="text-xs text-slate-300">Disimpan di perangkat Anda (localStorage)</p>
         </div>
         <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-lg hover:bg-white/10 transition">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
       <div class="p-5 overflow-y-auto space-y-4 flex-1">
-        <div>
-          <label for="set-gas-url" class="block text-xs font-bold text-slate-700 mb-1">Google Apps Script Web App URL</label>
-          <input id="set-gas-url" type="url" placeholder="https://script.google.com/macros/s/....../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-diagRed/30" />
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-navy">Folder Google Drive Tujuan</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Terkunci otomatis ke folder Drive pemilik aplikasi.</p>
+          </div>
+          <a id="settings-folder-link" href="https://drive.google.com/drive/folders/1NyvuX30LDAwWySMxBgRN-8sZBj0kvfj_" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-navy hover:bg-slate-800 text-white text-xs font-bold whitespace-nowrap shrink-0">Buka Folder ↗</a>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="set-gemini-key" class="block text-xs font-bold text-slate-700 mb-1">Gemini API Key (Opsional)</label>
-            <input id="set-gemini-key" type="password" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-diagRed/30" />
-          </div>
-          <div>
-            <label for="set-ai-model" class="block text-xs font-bold text-slate-700 mb-1">Mode / Model AI Vision</label>
-            <select id="set-ai-model" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-diagRed/30">
-              <option value="gemini-2.5-flash">gemini-2.5-flash (Default)</option>
-              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-              <option value="proxy">Apps Script Proxy (Aman Publik)</option>
-            </select>
-          </div>
+        <div>
+          <label for="set-ai-model" class="block text-xs font-bold text-slate-700 mb-1">Model AI Vision (Server)</label>
+          <select id="set-ai-model" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-diagRed/30">
+            <option value="gemini-helium">gemini-helium (Default)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          </select>
         </div>
 
         <div>
           <label for="set-default-branch" class="block text-xs font-bold text-slate-700 mb-1">Default Nama Bengkel / Cabang</label>
           <input id="set-default-branch" type="text" placeholder="Contoh: Bengkel Diagnostik Ban Nusantara" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-diagRed/30" />
         </div>
-
-        <!-- Code.gs Ready-to-Copy -->
-        <div class="border-t border-slate-200 pt-4 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-navy">Kode Google Apps Script (Code.gs)</span>
-            <button type="button" onclick="copyCodeGs()" class="px-3 py-1.5 rounded-lg bg-navy hover:bg-slate-800 text-white text-xs font-bold transition">Salin Code.gs</button>
-          </div>
-          <ol class="text-[11px] text-slate-600 list-decimal pl-4 space-y-0.5">
-            <li>Buka <b>script.google.com</b> &rarr; Project Baru &rarr; tempel kode di bawah.</li>
-            <li>Ganti <b>DRIVE_FOLDER_ID</b> dan <b>SPREADSHEET_ID</b> milik Anda.</li>
-            <li>(Opsional Proxy AI) Isi Script Property <b>GEMINI_API_KEY</b> di Project Settings.</li>
-            <li>Klik <b>Deploy &rarr; New deployment &rarr; Web app</b> (Execute as: <b>Me</b>, Who has access: <b>Anyone</b>), lalu salin URL <code>/exec</code> ke atas.</li>
-          </ol>
-          <textarea id="code-gs-box" readonly rows="8" class="w-full p-3 rounded-xl bg-navy text-emerald-300 text-[11px] font-mono leading-relaxed"></textarea>
-        </div>
       </div>
       <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
         <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700">Batal</button>
         <button type="button" onclick="saveSettings()" class="px-5 py-2 rounded-xl bg-diagRed hover:bg-red-700 text-white text-xs font-bold">Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: KONFIRMASI SIMPAN DRIVE & SHEETS ==================== -->
+  <div id="driveConfirmModal" class="hidden fixed inset-0 z-[60] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="bg-navy text-white px-5 py-4 flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-bold text-sm sm:text-base">Konfirmasi Simpan ke Drive &amp; Sheets</h3>
+          <p class="text-[11px] text-slate-300">Periksa tujuan penyimpanan sebelum melanjutkan</p>
+        </div>
+        <button type="button" onclick="resolveDriveConfirm(false)" class="p-1.5 rounded-lg hover:bg-white/10 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 text-xs text-slate-700">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+          <div class="flex justify-between gap-2"><span class="text-slate-500">File PDF:</span><span id="confirm-pdf-name" class="font-mono font-bold text-navy text-right truncate"></span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Ukuran File:</span><span id="confirm-pdf-size" class="font-bold text-navy"></span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Folder Drive:</span><span id="confirm-folder-name" class="font-bold text-blue-700 text-right truncate"></span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Spreadsheet:</span><span id="confirm-sheet-title" class="font-bold text-safe text-right truncate"></span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Tab Tujuan:</span><span id="confirm-sheet-tab" class="font-mono font-bold text-navy text-right"></span></div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900">
+          <p><b>Tindakan yang akan dilakukan:</b></p>
+          <ul class="list-disc pl-4 mt-1 space-y-0.5">
+            <li>Mengunggah file PDF A4 Vector HD ke folder Google Drive di atas dan membuka akses lihat melalui link agar dapat dibagikan via WhatsApp.</li>
+            <li>Menambahkan 1 baris baru (25 kolom) untuk <b id="confirm-vehicle-summary"></b> ke tab Spreadsheet tujuan.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" onclick="resolveDriveConfirm(false)" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700">Batal</button>
+        <button type="button" onclick="resolveDriveConfirm(true)" class="px-5 py-2 rounded-xl bg-diagRed hover:bg-red-700 text-white text-xs font-bold">Konfirmasi &amp; Simpan</button>
       </div>
     </div>
   </div>
@@ -599,9 +663,12 @@
     };
     const MONTHS_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
+    const DEFAULT_DRIVE_FOLDER_ID = '1NyvuX30LDAwWySMxBgRN-8sZBj0kvfj_';
+    const DEFAULT_SPREADSHEET_ID  = '11h2CrEDfjlYphAU4u0qLedQzXps13RUmQ254bfFq6-s';
+
     const CODE_GS_TEMPLATE = `// Google Apps Script (Code.gs) — TireCheck AI (PDF A4 Vector HD + Log 25 Kolom)
-const DRIVE_FOLDER_ID = 'GANTI_DENGAN_ID_FOLDER_DRIVE_ANDA';
-const SPREADSHEET_ID  = 'GANTI_DENGAN_ID_SPREADSHEET_ANDA';
+const DRIVE_FOLDER_ID = '1NyvuX30LDAwWySMxBgRN-8sZBj0kvfj_';
+const SPREADSHEET_ID  = '11h2CrEDfjlYphAU4u0qLedQzXps13RUmQ254bfFq6-s';
 const SHEET_NAME      = 'Log Inspeksi Ban';
 
 function jsonOut(obj) {
@@ -610,64 +677,80 @@ function jsonOut(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+function doGet() {
+  return jsonOut({ status: 'ok', app: 'TireCheck AI', message: 'Web App auto-simpan siap menerima laporan PDF.' });
+}
+
+// Jalankan fungsi testSetup() sekali di editor Apps Script untuk otorisasi Drive & Sheets
+function testSetup() {
+  const folder = DriveApp.getFolderById(DRIVE_FOLDER_ID);
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  Logger.log('Folder OK: ' + folder.getName());
+  Logger.log('Spreadsheet OK: ' + ss.getName());
+  return { folder: folder.getName(), spreadsheet: ss.getName() };
+}
+
 function doPost(e) {
   try {
     const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
     const data = JSON.parse(raw);
 
-    // Opsional: Proxy AI Vision agar GEMINI_API_KEY aman di server
-    if (data.action === 'analyze') {
-      const apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
-      if (!apiKey) return jsonOut({ status: 'error', message: 'GEMINI_API_KEY belum diisi di Script Properties.' });
-      const model = data.model || 'gemini-2.5-flash';
-      const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + apiKey;
-      const resp = UrlFetchApp.fetch(url, {
-        method: 'post',
-        contentType: 'application/json',
-        payload: JSON.stringify(data.payload),
-        muteHttpExceptions: true
-      });
-      return ContentService.createTextOutput(resp.getContentText()).setMimeType(ContentService.MimeType.JSON);
-    }
-
     // Simpan PDF A4 ke Google Drive & set izin baca link agar bisa dibuka penerima WA
     const fileName = data.fileName || ('TireCheck_' + new Date().getTime() + '.pdf');
-    const decoded = Utilities.base64Decode(data.pdfBase64 || '');
+    const rawB64 = String(data.pdfBase64 || '');
+    const cleanB64 = rawB64.indexOf(',') >= 0 ? rawB64.split(',').pop() : rawB64;
+    if (!cleanB64) {
+      return jsonOut({ status: 'error', message: 'Data PDF kosong.' });
+    }
+    const decoded = Utilities.base64Decode(cleanB64);
     const blob = Utilities.newBlob(decoded, 'application/pdf', fileName);
     const folder = DriveApp.getFolderById(DRIVE_FOLDER_ID);
     const file = folder.createFile(blob);
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+    let sharingWarning = '';
+    try {
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    } catch (shareErr) {
+      sharingWarning = 'File tersimpan, tetapi izin berbagi publik dibatasi: ' + String(shareErr);
+    }
 
     const fileId = file.getId();
     const fileUrl = file.getUrl();
     const downloadUrl = 'https://drive.google.com/uc?export=download&id=' + fileId;
 
-    // Append 25 kolom ke Google Sheets
+    // Append 25 kolom ke Google Sheets (tidak membatalkan hasil upload Drive jika gagal)
+    let sheetWarning = '';
     if (Array.isArray(data.logRow) && data.logRow.length > 0) {
-      const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-      let sheet = ss.getSheetByName(SHEET_NAME);
-      if (!sheet) {
-        sheet = ss.insertSheet(SHEET_NAME);
-        sheet.appendRow([
-          'Doc ID', 'Tanggal', 'Pelanggan', 'No WA', 'No Polisi', 'Kendaraan', 'Odometer',
-          'Pemeriksa/SA', 'Bengkel', 'Status Keseluruhan',
-          'FL mm', 'FL DOT', 'FL Status',
-          'FR mm', 'FR DOT', 'FR Status',
-          'RL mm', 'RL DOT', 'RL Status',
-          'RR mm', 'RR DOT', 'RR Status',
-          'Catatan Umum', 'File PDF', 'Link Drive'
-        ]);
+      try {
+        const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+        let sheet = ss.getSheetByName(SHEET_NAME);
+        if (!sheet) {
+          sheet = ss.insertSheet(SHEET_NAME);
+          sheet.appendRow([
+            'Doc ID', 'Tanggal', 'Pelanggan', 'No WA', 'No Polisi', 'Kendaraan', 'Odometer',
+            'Pemeriksa/SA', 'Bengkel', 'Status Keseluruhan',
+            'FL mm', 'FL DOT', 'FL Status',
+            'FR mm', 'FR DOT', 'FR Status',
+            'RL mm', 'RL DOT', 'RL Status',
+            'RR mm', 'RR DOT', 'RR Status',
+            'Catatan Umum', 'File PDF', 'Link Drive'
+          ]);
+        }
+        const row = data.logRow.slice(0, 23);
+        row.push(fileName, fileUrl);
+        sheet.appendRow(row);
+      } catch (sheetErr) {
+        sheetWarning = 'PDF tersimpan di Drive, tetapi gagal mencatat ke Spreadsheet: ' + String(sheetErr);
       }
-      const row = data.logRow.slice(0, 23);
-      row.push(fileName, fileUrl);
-      sheet.appendRow(row);
     }
 
     return jsonOut({
       status: 'success',
       fileId: fileId,
       fileUrl: fileUrl,
-      downloadUrl: downloadUrl
+      downloadUrl: downloadUrl,
+      sharingWarning: sharingWarning,
+      sheetWarning: sheetWarning
     });
   } catch (err) {
     return jsonOut({ status: 'error', message: String(err) });
@@ -677,12 +760,20 @@ function doPost(e) {
     // =========================================================================
     // 2. STATE & PENGATURAN (AUTO-RESET BAN SETIAP LOAD)
     // =========================================================================
+    const VALID_AI_MODELS = ['gemini-helium', 'gemini-2.5-flash'];
     let settings = {
+      driveFolderId: DEFAULT_DRIVE_FOLDER_ID,
+      spreadsheetId: DEFAULT_SPREADSHEET_ID,
       gasUrl: '',
-      geminiKey: '',
-      aiModel: 'gemini-2.5-flash',
+      aiModel: 'gemini-helium',
       defaultBranch: ''
     };
+    let workspaceInfo = null;
+    let driveConfirmResolver = null;
+    let autoSaveConfigured = false;
+    let workspaceConfigPromise = null;
+    let lastAutoSavedSignature = '';
+    let autoSaveInFlight = false;
 
     function createEmptyTire() {
       return {
@@ -737,6 +828,7 @@ function doPost(e) {
       pdfCache.fileName = '';
       pdfCache.base64 = '';
       pdfCache.signature = '';
+      lastAutoSavedSignature = '';
       const sizeEl = document.getElementById('export-filesize');
       if (sizeEl) sizeEl.textContent = 'Siap dibuat ulang';
     }
@@ -1003,6 +1095,44 @@ function doPost(e) {
       });
     }
 
+    // Helper kompresi ulang ringan khusus embed PDF (menjaga DPI tinggi namun ukuran file jauh lebih ringan)
+    function recompressForPdf(dataUrl, maxSide = 900, quality = 0.78) {
+      return new Promise((resolve) => {
+        if (!dataUrl || typeof dataUrl !== 'string') {
+          resolve(dataUrl);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (Math.max(w, h) > maxSide) {
+            if (w >= h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+          try {
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#f1f5f9';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', quality));
+          } catch {
+            resolve(dataUrl);
+          }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
     // Helper contain-fit gambar ke dalam kotak PDF tanpa memotong angka DOT
     function getContainRect(dataUrl, boxX, boxY, boxW, boxH) {
       return new Promise((resolve) => {
@@ -1028,7 +1158,7 @@ function doPost(e) {
     }
 
     // =========================================================================
-    // 6. AI VISION (GEMINI API / APPS SCRIPT PROXY)
+    // 6. AI VISION (SERVER-SIDE /api/analyze-tire)
     // =========================================================================
     async function analyzeTireAI(k) {
       const tire = state.tires[k];
@@ -1036,60 +1166,27 @@ function doPost(e) {
         showToast(`Upload minimal 1 foto (Alur atau DOT) untuk ban ${k}.`, 'warning');
         return;
       }
-      if (settings.aiModel === 'proxy' && !settings.gasUrl) {
-        showToast('Apps Script URL belum diatur untuk mode Proxy AI. Buka Pengaturan atau isi manual.', 'warning');
-        return;
-      }
-      if (settings.aiModel !== 'proxy' && !settings.geminiKey) {
-        showToast('Gemini API Key belum diisi. Silakan buka Pengaturan untuk mengisi Key atau isi hasil secara manual.', 'warning');
-        openSettingsModal();
-        return;
-      }
 
       tire.aiLoading = true;
       tire.aiError = null;
       renderTireCard(k);
 
-      const prompt = `Anda adalah teknisi inspeksi ban. Analisa foto ban posisi ${TIRE_LABEL[k].full}.
-Kembalikan HANYA JSON valid tanpa markdown dengan format:
-{"treadDepthMm": number atau null, "dotCode": "4 digit WWYY atau null", "conditionNote": "ringkasan singkat Bahasa Indonesia", "confidence": "Tinggi|Sedang|Rendah"}`;
-
-      const parts = [{ text: prompt }];
-      if (tire.treadPhoto) {
-        parts.push({ text: 'Foto Alur Ban:' });
-        parts.push({ inlineData: { mimeType: 'image/jpeg', data: tire.treadPhoto.split(',')[1] } });
-      }
-      if (tire.dotPhoto) {
-        parts.push({ text: 'Foto Kode DOT:' });
-        parts.push({ inlineData: { mimeType: 'image/jpeg', data: tire.dotPhoto.split(',')[1] } });
-      }
-
-      const payload = {
-        contents: [{ role: 'user', parts }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
-      };
-
       try {
-        let res;
-        if (settings.aiModel === 'proxy') {
-          res = await fetch(settings.gasUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'analyze', model: 'gemini-2.5-flash', payload })
-          });
-        } else {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${settings.aiModel}:generateContent?key=${settings.geminiKey}`;
-          res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
+        const res = await fetch('/api/analyze-tire', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            position: k,
+            model: VALID_AI_MODELS.includes(settings.aiModel) ? settings.aiModel : 'gemini-helium',
+            treadPhoto: tire.treadPhoto || null,
+            dotPhoto: tire.dotPhoto || null
+          })
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || json.status === 'error') {
+          throw new Error(json.message || `HTTP ${res.status}`);
         }
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        if (json.status === 'error') throw new Error(json.message);
-        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const parsed = JSON.parse(text.replace(/```json/gi, '').replace(/```/g, '').trim());
+        const parsed = json.result || {};
 
         if (parsed.treadDepthMm !== null && parsed.treadDepthMm !== undefined && !isNaN(Number(parsed.treadDepthMm))) {
           tire.treadMm = Number(parsed.treadDepthMm).toFixed(1);
@@ -1780,8 +1877,9 @@ Kembalikan HANYA JSON valid tanpa markdown dengan format:
           doc.setLineWidth(0.3);
           if (dataUrl) {
             doc.roundedRect(px, pY, pW, pH, 1.5, 1.5, 'FD');
-            const rect = await getContainRect(dataUrl, px + 0.8, pY + 0.8, pW - 1.6, pH - 1.6);
-            doc.addImage(dataUrl, 'JPEG', rect.x, rect.y, rect.w, rect.h);
+            const pdfImg = await recompressForPdf(dataUrl, 900, 0.78);
+            const rect = await getContainRect(pdfImg, px + 0.8, pY + 0.8, pW - 1.6, pH - 1.6);
+            doc.addImage(pdfImg, 'JPEG', rect.x, rect.y, rect.w, rect.h, undefined, 'FAST');
           } else {
             doc.setLineDashPattern([1.2, 1.2], 0);
             doc.roundedRect(px, pY, pW, pH, 1.5, 1.5, 'FD');
@@ -1848,6 +1946,11 @@ Kembalikan HANYA JSON valid tanpa markdown dengan format:
         setTimeout(() => URL.revokeObjectURL(url), 4000);
         saveToHistory();
         showToast(`PDF A4 HD (${formatBytes(res.blob.size)}) berhasil diunduh!`, 'success');
+        // Simpan otomatis hanya ke Google Drive pemilik tanpa login pengunjung
+        if (workspaceConfigPromise) await workspaceConfigPromise;
+        if (autoSaveConfigured) {
+          autoSavePdfToDrive({ silent: true });
+        }
       } catch (err) {
         showToast('Gagal membuat PDF: ' + err.message, 'error');
       }
@@ -1887,62 +1990,216 @@ Kembalikan HANYA JSON valid tanpa markdown dengan format:
       ];
     }
 
-    async function uploadPdfToDrive() {
-      if (!settings.gasUrl) {
-        showToast('Apps Script Web App URL belum diatur. Buka Pengaturan terlebih dahulu.', 'warning');
-        openSettingsModal();
+    function getDriveFolderUrl(rawId) {
+      const id = extractClientId(rawId, /\/folders\/([A-Za-z0-9_-]{10,120})/, DEFAULT_DRIVE_FOLDER_ID);
+      return `https://drive.google.com/drive/folders/${id}`;
+    }
+
+    function getSpreadsheetUrl(rawId) {
+      const id = extractClientId(rawId, /\/spreadsheets\/d\/([A-Za-z0-9_-]{10,120})/, DEFAULT_SPREADSHEET_ID);
+      return `https://docs.google.com/spreadsheets/d/${id}/edit?gid=0#gid=0`;
+    }
+
+    function extractClientId(raw, regex, fallback) {
+      if (typeof raw !== 'string' || !raw.trim()) return fallback;
+      const t = raw.trim();
+      const m = t.match(regex);
+      if (m) return m[1];
+      if (/^[A-Za-z0-9_-]{10,120}$/.test(t)) return t;
+      return fallback;
+    }
+
+    function openDriveConfirmModal(info, pdfObj) {
+      return new Promise((resolve) => {
+        driveConfirmResolver = resolve;
+        document.getElementById('confirm-pdf-name').textContent = pdfObj.fileName;
+        document.getElementById('confirm-pdf-size').textContent = formatBytes(pdfObj.blob.size);
+        document.getElementById('confirm-folder-name').textContent = info?.folder?.name || settings.driveFolderId || DEFAULT_DRIVE_FOLDER_ID;
+        document.getElementById('confirm-sheet-title').textContent = info?.spreadsheet?.title || settings.spreadsheetId || DEFAULT_SPREADSHEET_ID;
+        document.getElementById('confirm-sheet-tab').textContent = info?.spreadsheet?.sheetName || 'Tab utama (gid=0)';
+        const veh = `${(state.nopol || 'TANPA NOPOL').toUpperCase()} — ${state.customer || 'Tanpa Nama'}`;
+        document.getElementById('confirm-vehicle-summary').textContent = veh;
+        document.getElementById('driveConfirmModal').classList.remove('hidden');
+      });
+    }
+
+    function resolveDriveConfirm(confirmed) {
+      document.getElementById('driveConfirmModal').classList.add('hidden');
+      if (driveConfirmResolver) {
+        const fn = driveConfirmResolver;
+        driveConfirmResolver = null;
+        fn(Boolean(confirmed));
+      }
+    }
+
+    async function handleGoogleSignIn() {
+      if (!window.workspaceAuth) {
+        showToast('Layanan Google Sign-In sedang dimuat, coba sebentar lagi.', 'warning');
+        return false;
+      }
+      try {
+        const res = await window.workspaceAuth.signIn();
+        if (res?.user) {
+          showToast(`Masuk sebagai ${res.user.email || res.user.displayName || 'Akun Google'}`, 'success');
+          await refreshWorkspaceInfo();
+          return true;
+        }
+        return false;
+      } catch (err) {
+        showToast('Login Google dibatalkan atau terblokir. Izinkan popup dan coba lagi.', 'warning');
+        return false;
+      }
+    }
+
+    async function handleGoogleSignOut() {
+      if (!window.workspaceAuth) return;
+      await window.workspaceAuth.signOut();
+      workspaceInfo = null;
+      updateStatusIndicators();
+      showToast('Anda telah keluar dari akun Google.', 'info');
+    }
+
+    async function refreshWorkspaceInfo() {
+      if (!window.workspaceAuth) return null;
+      const token = await window.workspaceAuth.getAccessToken();
+      if (!token) {
+        workspaceInfo = null;
+        updateStatusIndicators();
         return null;
       }
-      const box = document.getElementById('drive-status-box');
-      if (box) {
-        box.className = 'rounded-xl p-4 border text-xs bg-slate-50 border-slate-200 text-slate-700';
-        box.innerHTML = '⏳ Membuat PDF A4 Vector HD &amp; mengunggah ke Google Drive + Sheets (25 kolom)...';
-        box.classList.remove('hidden');
+      try {
+        const params = new URLSearchParams({
+          folderId: settings.driveFolderId || DEFAULT_DRIVE_FOLDER_ID,
+          spreadsheetId: settings.spreadsheetId || DEFAULT_SPREADSHEET_ID
+        });
+        const resp = await fetch(`/api/workspace/info?${params.toString()}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (resp.status === 401) {
+          window.workspaceAuth.handleUnauthorized();
+          workspaceInfo = null;
+          updateStatusIndicators();
+          return null;
+        }
+        const json = await resp.json().catch(() => ({}));
+        if (!resp.ok || json.status === 'error') {
+          throw new Error(json.message || `HTTP ${resp.status}`);
+        }
+        workspaceInfo = json;
+        updateStatusIndicators();
+        return json;
+      } catch (err) {
+        const detailEl = document.getElementById('status-workspace-detail');
+        if (detailEl) detailEl.textContent = err.message;
+        return null;
       }
+    }
+
+    async function loadWorkspaceServerConfig() {
+      try {
+        const resp = await fetch('/api/workspace/config');
+        if (!resp.ok) return;
+        const cfg = await resp.json();
+        autoSaveConfigured = Boolean(cfg.autoSaveConfigured);
+        updateStatusIndicators();
+      } catch (e) {}
+    }
+
+    async function autoSavePdfToDrive({ silent = false } = {}) {
+      const box = document.getElementById('drive-status-box');
       const btn = document.getElementById('btn-upload-drive');
-      if (btn) btn.disabled = true;
+      if (autoSaveInFlight) return state.driveUrl || null;
 
       try {
+        autoSaveInFlight = true;
         const pdfObj = await buildVectorPdf();
-        const payload = {
+        if (lastAutoSavedSignature && lastAutoSavedSignature === pdfObj.signature && state.driveUrl) {
+          if (!silent) showToast('PDF ini sudah tersimpan otomatis di Google Drive!', 'info');
+          return state.driveUrl;
+        }
+
+        if (box) {
+          box.className = 'rounded-xl p-4 border text-xs bg-slate-50 border-slate-200 text-slate-700';
+          box.innerHTML = '⏳ Menyimpan otomatis PDF A4 Vector HD ke Google Drive &amp; Sheets...';
+          box.classList.remove('hidden');
+        }
+        if (btn && !silent) btn.disabled = true;
+
+        if (!autoSaveConfigured) {
+          await loadWorkspaceServerConfig();
+        }
+        if (!autoSaveConfigured) {
+          if (!silent) {
+            throw new Error('Penyimpanan ke Google Drive pemilik belum aktif di server.');
+          }
+          return null;
+        }
+
+        const payloadStr = JSON.stringify({
           fileName: pdfObj.fileName,
           nopol: state.nopol || '',
           pdfBase64: pdfObj.base64,
           logRow: build25ColRow()
-        };
-        const resp = await fetch(settings.gasUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
         });
-        const text = await resp.text();
-        let json = {};
-        try { json = JSON.parse(text); } catch (e) {}
+
+        let resp = null;
+        let lastNetErr = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            resp = await fetch('/api/workspace/save-report-auto', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: payloadStr
+            });
+            lastNetErr = null;
+            break;
+          } catch (netErr) {
+            lastNetErr = netErr;
+            if (attempt === 0) await new Promise((r) => setTimeout(r, 800));
+          }
+        }
+        if (lastNetErr || !resp) {
+          throw new Error(`Koneksi ke server terputus saat mengunggah PDF (${formatBytes(pdfObj.blob.size)}). Periksa jaringan lalu coba lagi.`);
+        }
+
+        const json = await resp.json().catch(() => ({}));
         if (!resp.ok || json.status === 'error') {
-          throw new Error(json.message || `HTTP ${resp.status}`);
+          throw new Error(json.message || `Gagal menyimpan ke Drive pemilik (HTTP ${resp.status}).`);
         }
 
         state.driveUrl = json.fileUrl || json.downloadUrl || '';
+        lastAutoSavedSignature = pdfObj.signature;
         saveToHistory();
         updateStatusIndicators();
 
+        const warnNotes = [json.sharingWarning].filter(Boolean);
         if (box) {
           box.className = 'rounded-xl p-4 border text-xs sm:text-sm bg-emerald-50 border-emerald-200 text-emerald-900';
-          box.innerHTML = `<b>Berhasil disimpan ke Google Drive &amp; Sheets!</b><br/>File: <span class="font-mono font-bold">${escHtml(pdfObj.fileName)}</span> (${formatBytes(pdfObj.blob.size)})` +
-            (state.driveUrl ? `<br/><a href="${escHtml(state.driveUrl)}" target="_blank" rel="noopener" class="inline-block mt-2 px-3 py-1.5 rounded-lg bg-safe text-white text-xs font-bold">Buka PDF di Google Drive ↗</a>` : '');
+          box.innerHTML = `<b>Otomatis tersimpan ke Google Drive pemilik!</b><br/>File: <span class="font-mono font-bold">${escHtml(json.fileName || pdfObj.fileName)}</span> (${formatBytes(pdfObj.blob.size)})` +
+            (warnNotes.length ? `<br/><span class="text-[11px] text-amber-800">${warnNotes.map(escHtml).join(' ')}</span>` : '') +
+            `<div class="flex flex-wrap gap-2 mt-2">` +
+            (state.driveUrl ? `<a href="${escHtml(state.driveUrl)}" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-lg bg-safe text-white text-xs font-bold">Buka PDF di Drive ↗</a>` : '') +
+            `<a href="${escHtml(getDriveFolderUrl(DEFAULT_DRIVE_FOLDER_ID))}" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-lg bg-navy text-white text-xs font-bold">Buka Folder Drive ↗</a>` +
+            `</div>`;
         }
-        showToast('PDF A4 HD berhasil disimpan ke Google Drive!', 'success');
+        showToast(warnNotes.length ? 'PDF tersimpan di Drive pemilik dengan catatan.' : 'PDF otomatis tersimpan ke Google Drive pemilik!', warnNotes.length ? 'warning' : 'success');
         return state.driveUrl;
       } catch (err) {
         if (box) {
           box.className = 'rounded-xl p-4 border text-xs bg-red-50 border-red-200 text-red-800';
-          box.innerHTML = `<b>Gagal upload ke Google Drive:</b> ${escHtml(err.message)}. Pastikan deployment Web App diset <i>Anyone</i>.`;
+          box.innerHTML = `<b>Gagal simpan otomatis ke Drive:</b> ${escHtml(err.message)}`;
         }
-        showToast('Gagal upload Drive: ' + err.message, 'error');
+        showToast(silent ? 'PDF terunduh, tetapi auto-simpan Drive gagal: ' + err.message : 'Gagal simpan Drive: ' + err.message, 'error');
         return null;
       } finally {
-        if (btn) btn.disabled = false;
+        autoSaveInFlight = false;
+        if (btn && !silent) btn.disabled = false;
       }
+    }
+
+    async function uploadPdfToDrive() {
+      if (workspaceConfigPromise) await workspaceConfigPromise;
+      return autoSavePdfToDrive({ silent: false });
     }
 
     // =========================================================================
@@ -2013,8 +2270,8 @@ Kembalikan HANYA JSON valid tanpa markdown dengan format:
         document.getElementById('wa-drive-status').textContent = 'Tersedia (Sudah di-upload)';
         upBtn.classList.add('hidden');
       } else {
-        document.getElementById('wa-drive-status').textContent = 'Belum di-upload';
-        upBtn.classList.toggle('hidden', !settings.gasUrl);
+        document.getElementById('wa-drive-status').textContent = autoSaveConfigured ? 'Siap (Drive Pemilik)' : 'Belum aktif';
+        upBtn.classList.toggle('hidden', !autoSaveConfigured);
       }
 
       try {
@@ -2067,6 +2324,10 @@ Kembalikan HANYA JSON valid tanpa markdown dengan format:
             text: msg
           });
           showToast('File PDF berhasil dikirim ke Share Sheet!', 'success');
+          if (workspaceConfigPromise) await workspaceConfigPromise;
+          if (autoSaveConfigured) {
+            autoSavePdfToDrive({ silent: true });
+          }
           return;
         }
         // Fallback desktop
@@ -2524,29 +2785,67 @@ Kembalikan HANYA JSON valid tanpa markdown dengan format:
     function loadSettings() {
       try {
         const raw = JSON.parse(localStorage.getItem(LS_SETTINGS_KEY) || 'null');
-        if (raw) settings = { ...settings, ...raw };
+        if (raw && typeof raw === 'object') {
+          settings.defaultBranch = typeof raw.defaultBranch === 'string' ? raw.defaultBranch : '';
+          settings.aiModel = VALID_AI_MODELS.includes(raw.aiModel) ? raw.aiModel : 'gemini-helium';
+        }
       } catch (e) {}
+      // Kunci tujuan selalu ke folder Google Drive pemilik aplikasi
+      settings.driveFolderId = DEFAULT_DRIVE_FOLDER_ID;
+      settings.spreadsheetId = DEFAULT_SPREADSHEET_ID;
+      settings.gasUrl = '';
       updateStatusIndicators();
     }
 
     function updateStatusIndicators() {
-      const hasGas = Boolean(settings.gasUrl && settings.gasUrl.startsWith('http'));
-      document.getElementById('dot-settings-status').className = `absolute top-1 right-1 w-2 h-2 rounded-full ${hasGas ? 'bg-safe' : 'bg-amber-400'}`;
-      document.getElementById('status-gas-text').textContent = hasGas ? 'Terhubung' : 'Belum diatur';
-      document.getElementById('status-gas-text').className = `font-bold ${hasGas ? 'text-safe' : 'text-warn'}`;
-      document.getElementById('export-drive-badge').textContent = hasGas ? 'Drive Siap' : 'Drive Belum Diatur';
-      document.getElementById('export-drive-badge').className = `self-start sm:self-auto px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${hasGas ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`;
-      document.getElementById('status-ai-text').textContent = settings.geminiKey ? 'Tersimpan' : 'Belum diatur';
-      document.getElementById('status-model-text').textContent = settings.aiModel || 'gemini-2.5-flash';
-      document.getElementById('status-drivelink-text').textContent = state.driveUrl ? 'Tersedia' : 'Belum di-upload';
+      const ready = Boolean(autoSaveConfigured);
+      const authPrompt = document.getElementById('drive-auth-prompt');
+      if (authPrompt) {
+        authPrompt.classList.toggle('hidden', ready);
+      }
+
+      const ownerFolderUrl = getDriveFolderUrl(DEFAULT_DRIVE_FOLDER_ID);
+      const folderLink = document.getElementById('status-folder-link');
+      if (folderLink) {
+        folderLink.href = ownerFolderUrl;
+        folderLink.textContent = 'Buka Folder Drive ↗';
+      }
+      const settingsFolderLink = document.getElementById('settings-folder-link');
+      if (settingsFolderLink) {
+        settingsFolderLink.href = ownerFolderUrl;
+      }
+      const detailEl = document.getElementById('status-workspace-detail');
+      if (detailEl) {
+        detailEl.textContent = ready
+          ? 'Semua laporan PDF tersimpan otomatis hanya ke folder Google Drive pemilik tanpa login pengunjung.'
+          : 'Laporan hanya dapat disimpan ke folder Google Drive pemilik. Status server saat ini belum aktif.';
+      }
+
+      const dotEl = document.getElementById('dot-settings-status');
+      if (dotEl) dotEl.className = `absolute top-1 right-1 w-2 h-2 rounded-full ${ready ? 'bg-safe' : 'bg-amber-400'}`;
+      const statusAccount = document.getElementById('status-gas-text');
+      if (statusAccount) {
+        statusAccount.textContent = ready ? 'Drive Pemilik (Aktif)' : 'Belum aktif';
+        statusAccount.className = `font-bold ${ready ? 'text-safe' : 'text-warn'}`;
+      }
+      const badgeEl = document.getElementById('export-drive-badge');
+      if (badgeEl) {
+        badgeEl.textContent = ready ? 'Hanya Drive Pemilik (Aktif)' : 'Drive Pemilik Belum Aktif';
+        badgeEl.className = `self-start sm:self-auto px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${ready ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`;
+      }
+      const aiEl = document.getElementById('status-ai-text');
+      if (aiEl) aiEl.textContent = 'Aktif (Server)';
+      const modelEl = document.getElementById('status-model-text');
+      if (modelEl) modelEl.textContent = settings.aiModel || 'gemini-helium';
+      const driveLinkEl = document.getElementById('status-drivelink-text');
+      if (driveLinkEl) driveLinkEl.textContent = state.driveUrl ? 'Tersedia' : 'Belum di-upload';
     }
 
     function openSettingsModal() {
-      document.getElementById('set-gas-url').value = settings.gasUrl || '';
-      document.getElementById('set-gemini-key').value = settings.geminiKey || '';
-      document.getElementById('set-ai-model').value = settings.aiModel || 'gemini-2.5-flash';
+      const settingsFolderLink = document.getElementById('settings-folder-link');
+      if (settingsFolderLink) settingsFolderLink.href = getDriveFolderUrl(DEFAULT_DRIVE_FOLDER_ID);
+      document.getElementById('set-ai-model').value = VALID_AI_MODELS.includes(settings.aiModel) ? settings.aiModel : 'gemini-helium';
       document.getElementById('set-default-branch').value = settings.defaultBranch || '';
-      document.getElementById('code-gs-box').value = CODE_GS_TEMPLATE;
       document.getElementById('settingsModal').classList.remove('hidden');
     }
 
@@ -2555,11 +2854,16 @@ Kembalikan HANYA JSON valid tanpa markdown dengan format:
     }
 
     function saveSettings() {
-      settings.gasUrl = document.getElementById('set-gas-url').value.trim();
-      settings.geminiKey = document.getElementById('set-gemini-key').value.trim();
-      settings.aiModel = document.getElementById('set-ai-model').value;
+      settings.driveFolderId = DEFAULT_DRIVE_FOLDER_ID;
+      settings.spreadsheetId = DEFAULT_SPREADSHEET_ID;
+      settings.gasUrl = '';
+      const selectedModel = document.getElementById('set-ai-model').value;
+      settings.aiModel = VALID_AI_MODELS.includes(selectedModel) ? selectedModel : 'gemini-helium';
       settings.defaultBranch = document.getElementById('set-default-branch').value.trim();
-      localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify(settings));
+      localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify({
+        aiModel: settings.aiModel,
+        defaultBranch: settings.defaultBranch
+      }));
       if (!state.branch && settings.defaultBranch) {
         state.branch = settings.defaultBranch;
         document.getElementById('inp-branch').value = state.branch;
@@ -2570,14 +2874,12 @@ Kembalikan HANYA JSON valid tanpa markdown dengan format:
     }
 
     function copyCodeGs() {
-      const box = document.getElementById('code-gs-box');
-      box.select();
-      box.setSelectionRange(0, 99999);
-      try {
-        document.execCommand('copy');
-        showToast('Code.gs berhasil disalin ke clipboard!', 'success');
-      } catch (e) {
-        showToast('Gagal menyalin otomatis.', 'error');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(CODE_GS_TEMPLATE)
+          .then(() => showToast('Code.gs berhasil disalin ke clipboard!', 'success'))
+          .catch(() => showToast('Gagal menyalin otomatis.', 'error'));
+      } else {
+        showToast('Clipboard tidak tersedia.', 'error');
       }
     }
 
@@ -2682,6 +2984,7 @@ Kembalikan HANYA JSON valid tanpa markdown dengan format:
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       loadSettings();
+      workspaceConfigPromise = loadWorkspaceServerConfig();
       state = createInitialState(); // Auto-reset seluruh input 4 ban tiap halaman dibuka
       initTireCardShells();
       syncStep1Inputs();
@@ -2723,5 +3026,6 @@ Kembalikan HANYA JSON valid tanpa markdown dengan format:
       });
     });
   </script>
+
 </body>
 </html>
